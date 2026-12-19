@@ -1043,7 +1043,17 @@ public class TouchInputHandler {
                     }
                     float temp;
 
-                    switch (capturedPointerTransformation) {
+                    // Fork patch: the captured-pointer transformation exists because touchpads report
+                    // physical X/Y and ignore the screen orientation. A regular mouse is already correct,
+                    // so only devices that advertise SOURCE_TOUCHPAD (e.g. the Book Cover Keyboard trackpad)
+                    // get it. AUTO follows the display rotation, as in the touchpad gesture path.
+                    boolean deviceIsTouchpad = e.getDevice() != null
+                            && e.getDevice().supportsSource(InputDevice.SOURCE_TOUCHPAD);
+                    int transform = !deviceIsTouchpad ? CapturedPointerTransformation.NONE
+                            : capturedPointerTransformation == CapturedPointerTransformation.AUTO
+                                ? mDisplayRotation : capturedPointerTransformation;
+
+                    switch (transform) {
                         case CapturedPointerTransformation.CLOCKWISE:
                             temp = x; x = -y; y = temp; break;
                         case CapturedPointerTransformation.COUNTER_CLOCKWISE:

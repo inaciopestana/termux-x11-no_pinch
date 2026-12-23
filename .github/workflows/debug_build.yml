@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - master
+      - no-touchpad-pinch-defaults
     paths-ignore:
       - '**.md'
       - 'img/**'
@@ -64,6 +65,24 @@ jobs:
       with:
         name: termux-x11-sharedUid-debug
         path: ./lorie-app/build/outputs/apk/sharedUid/debug/termux-x11-universal-sharedUid-debug.apk
+
+    - name: Publish APKs to branch built-apks-<branch> (forks only)
+      if: github.repository != 'termux/termux-x11'
+      run: |
+        set -e
+        mkdir -p /tmp/out
+        cp ./lorie-app/build/outputs/apk/standalone/debug/termux-x11-universal-debug.apk /tmp/out/
+        cp ./lorie-app/build/outputs/apk/sharedUid/debug/termux-x11-universal-sharedUid-debug.apk /tmp/out/
+        (cd /tmp/out && sha256sum *.apk > SHA256SUMS)
+        echo "source: ${GITHUB_REPOSITORY}@${GITHUB_SHA} (${GITHUB_REF_NAME}), run ${GITHUB_RUN_ID}" > /tmp/out/BUILD-INFO.txt
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout --orphan "built-apks-${GITHUB_REF_NAME}"
+        git rm -rf --quiet .
+        cp /tmp/out/* .
+        git add termux-x11-universal-debug.apk termux-x11-universal-sharedUid-debug.apk SHA256SUMS BUILD-INFO.txt
+        git commit -q -m "APKs from ${GITHUB_SHA} (${GITHUB_REF_NAME})"
+        git push --force origin "built-apks-${GITHUB_REF_NAME}"
 
     - name: Store companion package
       uses: actions/upload-artifact@v7

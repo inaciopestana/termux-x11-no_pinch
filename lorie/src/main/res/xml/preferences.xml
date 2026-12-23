@@ -19,7 +19,7 @@
         <SwitchPreferenceCompat app:key="displayStretch" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="Reseed" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="PIP" app:defaultValue="false" />
-        <SwitchPreferenceCompat app:key="fullscreen" app:defaultValue="false" />
+        <SwitchPreferenceCompat app:key="fullscreen" app:defaultValue="true" />
         <ListPreference app:key="forceOrientation" app:defaultValue="auto" app:entries="@array/forceOrientationVariants" app:entryValues="@array/forceOrientationVariants" />
         <SwitchPreferenceCompat app:key="hideCutout" app:defaultValue="false" />
         <ListPreference app:key="screenIdleTimeout" app:defaultValue="system" app:entries="@array/screenIdleTimeoutEntries" app:entryValues="@array/screenIdleTimeoutValues" />
@@ -31,26 +31,26 @@
         <SwitchPreferenceCompat app:key="stylusIsMouse" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="stylusButtonContactModifierMode" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="showMouseHelper" app:defaultValue="false" />
-        <SwitchPreferenceCompat app:key="pointerCapture" app:defaultValue="false" />
-        <ListPreference app:key="transformCapturedPointer" app:defaultValue="no" app:entries="@array/transformCapturedPointerEntries" app:entryValues="@array/transformCapturedPointerValues" />
+        <SwitchPreferenceCompat app:key="pointerCapture" app:defaultValue="true" />
+        <ListPreference app:key="transformCapturedPointer" app:defaultValue="at" app:entries="@array/transformCapturedPointerEntries" app:entryValues="@array/transformCapturedPointerValues" />
         <SeekBarPreference app:key="capturedPointerSpeedFactor" app:defaultValue="100" app:min="1" android:max="300" app:seekBarIncrement="1" app:showSeekBarValue="true" app:updatesContinuously="true" />
-        <SwitchPreferenceCompat app:key="tapToMove" app:defaultValue="true" />
+        <SwitchPreferenceCompat app:key="tapToMove" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="ignoreGamepadEvents" app:defaultValue="false" />
-        <SwitchPreferenceCompat app:key="zoomFollowsCursor" app:defaultValue="true" />
+        <SwitchPreferenceCompat app:key="zoomFollowsCursor" app:defaultValue="false" />
     </PreferenceScreen>
     <PreferenceScreen app:key="kbd">
-        <SwitchPreferenceCompat app:key="showAdditionalKbd" app:defaultValue="true" />
+        <SwitchPreferenceCompat app:key="showAdditionalKbd" app:defaultValue="false" />
         <!-- this preference should be a part of `Prefs` but should not appear in PreferenceScreen -->
         <SwitchPreferenceCompat app:key="additionalKbdVisible" app:defaultValue="true" app:isPreferenceVisible="false" />
-        <SwitchPreferenceCompat app:key="showIMEWhileExternalConnected" app:defaultValue="true" />
-        <SwitchPreferenceCompat app:key="preferScancodes" app:defaultValue="false" />
-        <SwitchPreferenceCompat app:key="hardwareKbdScancodesWorkaround" app:defaultValue="true" />
-        <SwitchPreferenceCompat app:key="dexMetaKeyCapture" app:defaultValue="false" />
+        <SwitchPreferenceCompat app:key="showIMEWhileExternalConnected" app:defaultValue="false" />
+        <SwitchPreferenceCompat app:key="preferScancodes" app:defaultValue="true" />
+        <SwitchPreferenceCompat app:key="hardwareKbdScancodesWorkaround" app:defaultValue="false" />
+        <SwitchPreferenceCompat app:key="dexMetaKeyCapture" app:defaultValue="true" />
         <Preference app:key="enableAccessibilityService">
             <intent android:action="android.settings.ACCESSIBILITY_SETTINGS"/>
         </Preference>
         <SwitchPreferenceCompat app:key="enableAccessibilityServiceAutomatically" app:defaultValue="false" />
-        <SwitchPreferenceCompat app:key="pauseKeyInterceptingWithEsc" app:defaultValue="false" />
+        <SwitchPreferenceCompat app:key="pauseKeyInterceptingWithEsc" app:defaultValue="true" />
         <SwitchPreferenceCompat app:key="filterOutWinkey" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="enforceCharBasedInput" app:defaultValue="false" />
     </PreferenceScreen>

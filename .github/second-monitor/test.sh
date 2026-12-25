@@ -64,7 +64,7 @@ adb shell dumpsys activity activities | grep -E "Display #|mResumedActivity|topR
 
 say "--- input"
 at() { xdotool getmouselocation 2>/dev/null | sed -n 's/x:\([0-9]*\) y:\([0-9]*\).*/\1 \2/p'; }
-near() { set -- $1 $2 $3 $4; [ $# = 4 ] && [ $(($1 - $3)) -ge -6 ] && [ $(($1 - $3)) -le 6 ] && [ $(($2 - $4)) -ge -6 ] && [ $(($2 - $4)) -le 6 ]; }
+near() { set -- $1 $2; [ $# = 4 ] && [ $(($1 - $3)) -ge -6 ] && [ $(($1 - $3)) -le 6 ] && [ $(($2 - $4)) -ge -6 ] && [ $(($2 - $4)) -le 6 ]; }
 move() { P=$(at); check "$1: pointer is at $P" 'near "$P" "'"$2"'"'; }
 adb shell input -d "$D" tap 960 540; sleep 1
 move "touch at the middle of the second monitor" "$((W + 960)) 540"

@@ -11,7 +11,7 @@ static BOOL CALLBACK mon(HMONITOR m, HDC d, LPRECT r, LPARAM p)
 }
 static LRESULT CALLBACK wp(HWND w, UINT m, WPARAM a, LPARAM b)
 {
-    if (m == WM_DISPLAYCHANGE) { printf("  WM_DISPLAYCHANGE %dx%d\n", LOWORD(b), HIWORD(b)); fflush(stdout); changed = GetTickCount(); }
+    if (m == WM_DISPLAYCHANGE) { printf("  WM_DISPLAYCHANGE %dx%d\n", LOWORD(b), HIWORD(b)); fflush(stdout); }
     return DefWindowProcA(w, m, a, b);
 }
 static int list(const char *t)
@@ -29,6 +29,8 @@ int main(void)
     {
         while (PeekMessageA(&m, 0, 0, 0, PM_REMOVE)) DispatchMessageA(&m);
         Sleep(20);
+        /* Wine sends WM_DISPLAYCHANGE only to the desktop window if the host changed something, so ask for it */
+        if (!changed && GetSystemMetrics(SM_CMONITORS) != count) changed = GetTickCount();
         if (!changed || GetTickCount() - changed < 1500) continue;
         changed = 0; int now = list(count == 1 ? "after plugging" : "after unplugging");
         if (now == 2 && !s)

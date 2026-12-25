@@ -140,7 +140,10 @@ jobs:
     - name: X11 and Wine clients
       run: |
         sudo apt-get update -q
-        sudo apt-get install -q -y --no-install-recommends wine wine64 gcc-mingw-w64-x86-64 xkb-data x11-xserver-utils x11-utils x11-apps xdotool xterm imagemagick dbus-x11 xfce4-session xfce4-settings xfce4-panel xfdesktop4 xfwm4 thunar xfconf adwaita-icon-theme
+        sudo apt-get install -q -y --no-install-recommends gcc-mingw-w64-x86-64 xkb-data x11-xserver-utils x11-utils x11-apps xdotool xterm imagemagick dbus-x11 xfce4-session xfce4-settings xfce4-panel xfdesktop4 xfwm4 thunar xfconf adwaita-icon-theme libfreetype6 libgl1 libvulkan1
+        mkdir wine
+        curl -sfL https://github.com/Kron4ek/Wine-Builds/releases/download/11.0/wine-11.0-amd64.tar.xz | tar xJ -C wine --strip-components=1
+        wine/bin/wine --version
     - name: Test
       uses: reactivecircus/android-emulator-runner@v2
       with:
@@ -161,7 +164,7 @@ jobs:
         mv out /tmp/results || mkdir /tmp/results
         git checkout --orphan "test-results-${GITHUB_REF_NAME}"
         git rm -rf --quiet .
-        rm -rf apk
+        rm -rf apk wine
         cp /tmp/results/* . || true
         git add -A
         git commit -q --allow-empty -m "Second monitor test, run ${GITHUB_RUN_ID}"

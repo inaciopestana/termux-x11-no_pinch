@@ -42,6 +42,7 @@ wait_for 'pgrep xfdesktop > /dev/null && pgrep xfce4-panel > /dev/null' 60
 sleep 10
 (xterm -geometry 60x12+60+60 -e 'echo main monitor; sleep 900' &)
 x86_64-w64-mingw32-gcc -O1 -o /tmp/monitors.exe "$HERE/monitors.c" -lgdi32 -luser32
+export PATH=$PWD/wine/bin:$PATH
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 timeout 240 wine wineboot -i > /dev/null 2>&1
 shot 1-single
@@ -70,7 +71,7 @@ adb shell input -d "$D" tap 960 540; sleep 1
 move "touch at the middle of the second monitor" "$((W + 960)) 540"
 adb shell input tap 1500 1300; sleep 1
 move "touch at the main one" "1500 1300"
-adb shell input -d "$D" mouse swipe 100 100 1500 900 600; sleep 1
+adb shell input mouse -d "$D" swipe 100 100 1500 900 600; sleep 1
 move "mouse at the second monitor" "$((W + 1500)) 900"
 shot 2-pointer
 adb shell input mouse swipe 1900 1200 2000 1300 600; sleep 1

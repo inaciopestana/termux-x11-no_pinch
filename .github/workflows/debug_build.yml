@@ -140,7 +140,7 @@ jobs:
     - name: X11 and Wine clients
       run: |
         sudo apt-get update -q
-        sudo apt-get install -q -y --no-install-recommends wine wine64 gcc-mingw-w64-x86-64 xkb-data x11-xserver-utils x11-utils x11-apps xdotool xfwm4 xterm imagemagick
+        sudo apt-get install -q -y --no-install-recommends wine wine64 gcc-mingw-w64-x86-64 xkb-data x11-xserver-utils x11-utils x11-apps xdotool xterm imagemagick dbus-x11 xfce4-session xfce4-settings xfce4-panel xfdesktop4 xfwm4 thunar xfconf adwaita-icon-theme
     - name: Test
       uses: reactivecircus/android-emulator-runner@v2
       with:

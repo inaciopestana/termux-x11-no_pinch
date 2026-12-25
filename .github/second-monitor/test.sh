@@ -37,8 +37,9 @@ say "main monitor ${W}x${H}"
 check "main monitor is reported" '[ -n "$W" ]'
 check "nothing at the second output" 'outputs | grep -q "external disconnected"'
 
-xsetroot -solid '#205080'
-(xfwm4 --compositor=off > "$OUT/xfwm4.txt" 2>&1 &)
+(dbus-launch --exit-with-session xfce4-session > "$OUT/xfce.txt" 2>&1 &)
+wait_for 'pgrep xfdesktop > /dev/null && pgrep xfce4-panel > /dev/null' 60
+sleep 10
 (xterm -geometry 60x12+60+60 -e 'echo main monitor; sleep 900' &)
 x86_64-w64-mingw32-gcc -O1 -o /tmp/monitors.exe "$HERE/monitors.c" -lgdi32 -luser32
 export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
@@ -62,13 +63,19 @@ shot 2-extended
 adb shell dumpsys activity activities | grep -E "Display #|mResumedActivity|topResumedActivity|ResumedActivity" > "$OUT/activities.txt"
 
 say "--- input"
-adb shell input -d "$D" mouse tap 960 540; sleep 1
-P=$(xdotool getmouselocation 2>/dev/null); say "tap at the middle of the second monitor: $P"
-check "pointer is at the second monitor" 'X=$(echo "$P" | sed -n "s/x:\([0-9]*\).*/\1/p"); [ -n "$X" ] && [ "$X" -ge $((W + 955)) ] && [ "$X" -le $((W + 965)) ]'
-adb shell input -d 0 mouse tap 300 400; sleep 1
-P=$(xdotool getmouselocation 2>/dev/null); say "tap at the main one: $P"
-check "pointer is back at the main monitor" 'X=$(echo "$P" | sed -n "s/x:\([0-9]*\).*/\1/p"); [ -n "$X" ] && [ "$X" -lt "$W" ]'
-sleep 4
+at() { xdotool getmouselocation 2>/dev/null | sed -n 's/x:\([0-9]*\) y:\([0-9]*\).*/\1 \2/p'; }
+near() { set -- $1 $2 $3 $4; [ $# = 4 ] && [ $(($1 - $3)) -ge -6 ] && [ $(($1 - $3)) -le 6 ] && [ $(($2 - $4)) -ge -6 ] && [ $(($2 - $4)) -le 6 ]; }
+move() { P=$(at); check "$1: pointer is at $P" 'near "$P" "'"$2"'"'; }
+adb shell input -d "$D" tap 960 540; sleep 1
+move "touch at the middle of the second monitor" "$((W + 960)) 540"
+adb shell input tap 1500 1300; sleep 1
+move "touch at the main one" "1500 1300"
+adb shell input -d "$D" mouse swipe 100 100 1500 900 600; sleep 1
+move "mouse at the second monitor" "$((W + 1500)) 900"
+shot 2-pointer
+adb shell input mouse swipe 1900 1200 2000 1300 600; sleep 1
+move "mouse at the main one" "2000 1300"
+sleep 2
 
 say "--- unplugging"
 adb shell settings put global overlay_display_devices '""'
@@ -110,6 +117,11 @@ check "unplugged when the application is gone" 'outputs | grep -q "external disc
 adb shell am start -W -n com.termux.x11/.MainActivity > /dev/null
 wait_for 'outputs | grep -q "external connected"' 25
 check "plugged after restart" 'outputs | grep -q "external connected"'
+
+say "--- X server reset"
+pkill xterm; pkill xfce4-session; pkill -x xfwm4; pkill xfce4-panel; pkill xfdesktop; pkill xfsettingsd; pkill -f xfce4; sleep 3
+outputs > /dev/null; sleep 1; outputs > "$OUT/xrandr-4-reset.txt"
+check "both monitors survive reset of the X server" 'grep -q "external connected 1280x720+$W+0" "$OUT/xrandr-4-reset.txt" && grep -q "current $((W + 1280)) x $H," "$OUT/xrandr-4-reset.txt"'
 
 say "--- display not accepting activities"
 adb shell settings delete global overlay_display_devices; sleep 4

@@ -49,6 +49,9 @@ E.g. <b>META</b> for <i>META key</i>, \n
     <string name="lorie_pref_displayFilteringMode">Display filtering mode</string>
     <string name="lorie_pref_adjustResolution">Adjust the set resolution to fit screen orientation</string>
     <string name="lorie_pref_displayStretch">Stretch to fit display</string>
+    <string name="lorie_second_monitor">Termux:X11 second monitor</string>
+    <string name="lorie_pref_secondMonitor">Use external display as a second monitor</string>
+    <string name="lorie_pref_secondMonitor_summary">The X screen is extended to the external display while this window stays at the built-in one. Turn it off and on again to bring closed window back.</string>
     <string name="lorie_pref_Reseed">Reseed screen while soft keyboard is open</string>
     <string name="lorie_pref_Reseed_summary">The screen size will be adjusted while Soft Keyboard is open.</string>
     <string name="lorie_pref_PIP">PIP mode</string>

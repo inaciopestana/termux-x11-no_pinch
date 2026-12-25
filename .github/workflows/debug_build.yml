@@ -6,6 +6,7 @@ on:
     branches:
       - master
       - no-touchpad-pinch-defaults
+      - second-monitor
     paths-ignore:
       - '**.md'
       - 'img/**'
@@ -116,6 +117,55 @@ jobs:
           ./lorie-app/build/outputs/apk/sharedUid/debug/termux-x11-universal-sharedUid-debug.apk
           ./shell-loader/build/outputs/companion/termux-x11-*-all.deb
           ./shell-loader/build/outputs/companion/termux-x11-*-any.pkg.tar.xz
+
+  second-monitor:
+    name: "Second monitor (emulator)"
+    needs: build
+    if: github.repository != 'termux/termux-x11'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        submodules: false
+    - uses: actions/download-artifact@v7
+      with:
+        name: termux-x11-universal-debug
+        path: apk
+    - name: Allow KVM
+      run: |
+        echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+        sudo udevadm control --reload-rules
+        sudo udevadm trigger --name-match=kvm
+    - name: X11 and Wine clients
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -q -y --no-install-recommends wine wine64 gcc-mingw-w64-x86-64 xkb-data x11-xserver-utils x11-utils x11-apps xdotool xfwm4 xterm imagemagick
+    - name: Test
+      uses: reactivecircus/android-emulator-runner@v2
+      with:
+        api-level: 35
+        target: google_apis
+        arch: x86_64
+        profile: pixel_tablet
+        ram-size: 4096M
+        disable-animations: true
+        emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+        script: bash .github/second-monitor/test.sh apk/termux-x11-universal-debug.apk
+    - name: Results
+      if: always()
+      run: |
+        cat out/report.txt || true
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        mv out /tmp/results || mkdir /tmp/results
+        git checkout --orphan "test-results-${GITHUB_REF_NAME}"
+        git rm -rf --quiet .
+        rm -rf apk
+        cp /tmp/results/* . || true
+        git add -A
+        git commit -q --allow-empty -m "Second monitor test, run ${GITHUB_RUN_ID}"
+        git push --force origin "test-results-${GITHUB_REF_NAME}"
 
   dependabot-merge:
     name: "Dependabot merge"

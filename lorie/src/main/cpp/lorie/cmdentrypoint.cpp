@@ -271,6 +271,13 @@ void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
         close(fd);
         conn_fd = -1;
         lorieEnableClipboardSync(FALSE);
+        QueueWorkProc(+[](__unused ClientPtr pClient, __unused void *closure) -> Bool {
+            // Nobody shows the second monitor anymore. It is reported again once the activity reconnects.
+            if (conn_fd == -1)
+                lorieConfigureSecondMonitor(0, 0, 0, 0, nullptr);
+            return TRUE;
+        }, nullptr, nullptr);
+        lorieWakeServer();
         while ((buf = LorieBufferList_first(&registeredBuffers)))
             LorieBuffer_removeFromList(buf);
         return;
@@ -279,6 +286,7 @@ void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
     again:
     if (read(fd, &e, sizeof(e)) == sizeof(e)) {
         switch(e.type) {
+            case EVENT_SECOND_SCREEN_SIZE:
             case EVENT_SCREEN_SIZE: {
                 auto *copy = (lorieEvent*) calloc(1, sizeof(lorieEvent) + e.screenSize.name_size + 1);
                 memcpy(copy, &e, sizeof(e));
@@ -289,7 +297,8 @@ void handleLorieEvents(int fd, __unused int ready, __unused void *ignored) {
                     // This must be done only on X server thread.
                     auto* e = (lorieEvent*) closure;
                     __android_log_print(ANDROID_LOG_ERROR, "tx11-request", "window changed: %d %d %s", e->screenSize.width, e->screenSize.height, e->screenSize.name);
-                    lorieConfigureNotify(e->screenSize.width, e->screenSize.height, e->screenSize.framerate, e->screenSize.name_size, e->screenSize.name);
+                    auto configure = e->type == EVENT_SCREEN_SIZE ? lorieConfigureNotify : lorieConfigureSecondMonitor;
+                    configure(e->screenSize.width, e->screenSize.height, e->screenSize.framerate, e->screenSize.name_size, e->screenSize.name);
                     free(e);
                     return TRUE;
                 }, nullptr, copy);

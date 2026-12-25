@@ -547,6 +547,22 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, __unused void *reserved) {
             {"markUserActivity", "()V", (void *) +[](__unused JNIEnv* env, __unused jclass clazz) {
                 lastInputTimestampMs = nowMs();
             }},
+            {"secondSurfaceChanged", "(JLandroid/view/Surface;)V", (void *) +[](JNIEnv *env, __unused jobject thiz, jlong ptr, jobject sfc) {
+                auto* r = (LorieViewResources*) ptr;
+                if (!r || r->destroyed) return;
+                r->renderer.setSecondWindow(env, sfc);
+            }},
+            {"sendSecondMonitorChange", "(JIIILjava/lang/String;)V", (void *) +[](JNIEnv* env, __unused jobject cls, jlong ptr, jint width, jint height, jint framerate, jstring jname) {
+                auto* r = (LorieViewResources*) ptr;
+                if (r && r->connFd != -1) {
+                    const char *name = jname ? env->GetStringUTFChars(jname, nullptr) : nullptr;
+                    sendEvent(r, .screenSize = { .t = EVENT_SECOND_SCREEN_SIZE, .width = (uint16_t) width, .height = (uint16_t) height, .framerate = (uint16_t) framerate, .name_size = (name ? strlen(name) : 0) });
+                    if (name) {
+                        write(r->connFd, name, strlen(name));
+                        env->ReleaseStringUTFChars(jname, name);
+                    }
+                }
+            }},
     };
     vm->AttachCurrentThread(&env, nullptr);
     jclass cls = env->FindClass("com/termux/x11/LorieView");
@@ -598,6 +614,10 @@ JNIEXPORT jint JNI_OnLoad(JavaVM *vm, __unused void *reserved) {
             {"nativeSetLaunchWindowingModeFreeform", "(Ljava/lang/Object;)V", (void *) +[](JNIEnv *env, __unused jclass clazz, jobject options) {
                 if (ActivityOptions.setLaunchWindowingMode)
                     env->CallVoidMethod(options, ActivityOptions.setLaunchWindowingMode, 5); // WINDOWING_MODE_FREEFORM
+            }},
+            {"nativeSetLaunchWindowingModeFullscreen", "(Ljava/lang/Object;)V", (void *) +[](JNIEnv *env, __unused jclass clazz, jobject options) {
+                if (ActivityOptions.setLaunchWindowingMode)
+                    env->CallVoidMethod(options, ActivityOptions.setLaunchWindowingMode, 1); // WINDOWING_MODE_FULLSCREEN
             }},
     };
     env->RegisterNatives(env->FindClass("com/termux/x11/MainActivity"), mainActivityMethods, sizeof(mainActivityMethods)/sizeof(mainActivityMethods[0]));

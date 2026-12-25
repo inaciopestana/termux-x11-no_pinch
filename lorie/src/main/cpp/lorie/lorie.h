@@ -26,6 +26,7 @@ extern "C" {
 struct lorie_shared_server_state;
 
 void lorieConfigureNotify(int width, int height, int framerate, size_t name_size, char* name);
+void lorieConfigureSecondMonitor(int width, int height, int framerate, size_t name_size, char* name);
 void lorieEnableClipboardSync(Bool enable);
 void lorieSendClipboardData(const char* data);
 void lorieInitClipboard(void);
@@ -122,6 +123,7 @@ typedef enum {
     EVENT_SYNC,
     EVENT_SYNC_REPLY,
     EVENT_HEARTBEAT,
+    EVENT_SECOND_SCREEN_SIZE, // same payload as EVENT_SCREEN_SIZE, zero size unplugs the second monitor
 } eventType;
 
 typedef union {
@@ -183,6 +185,10 @@ typedef union {
     } sync;
 } lorieEvent;
 
+struct lorie_monitor_area {
+    uint32_t x, y, width, height;
+};
+
 struct lorie_shared_server_state {
     /*
      * Renderer and X server are separated into 2 different processes.
@@ -198,6 +204,18 @@ struct lorie_shared_server_state {
 
     /* A signal to renderer to update root window texture content from shared fragment if needed */
     volatile uint8_t drawRequested;
+
+    /* Same thing for the second monitor, set only when something changed in its part of the root window */
+    volatile uint8_t secondDrawRequested;
+
+    /*
+     * Parts of the root window the monitors show. The second one has zero size while it is not plugged.
+     * rootWidth and rootHeight are the root window size this layout was made for.
+     */
+    struct {
+        uint32_t rootWidth, rootHeight;
+        struct lorie_monitor_area main, second;
+    } layout;
 
     /* Renderer is waiting for `lock`, the X server hands it over when the current request is done */
     volatile uint32_t rendererWaiting;
@@ -262,6 +280,12 @@ struct Renderer {
     volatile bool stateChanged = false, windowChanged = false, viewportChanged = false;
     struct lorie_shared_server_state* pendingState = nullptr;
     ANativeWindow* pendingWin = nullptr;
+
+    // Window on the external display, shows the second monitor. Lives in the same context and thread.
+    ANativeWindow *secondWin = nullptr, *pendingSecondWin = nullptr;
+    EGLSurface secondSfc = EGL_NO_SURFACE;
+    volatile bool secondWindowChanged = false;
+    bool cursorWasOnMain = true, cursorWasOnSecond = true;
     volatile int viewportX = 0, viewportY = 0, viewportW = 0, viewportH = 0, expectedW = 0, expectedH = 0;
     volatile int hiddenBottom = 0;
     volatile int zoomPercent = 100;
@@ -324,6 +348,7 @@ struct Renderer {
     void removeBuffer(uint64_t id);
     void removeAllBuffers();
     void setWindow(JNIEnv* env, jobject jsfc);
+    void setSecondWindow(JNIEnv* env, jobject jsfc);
     void setViewport(int x, int y, int w, int h, int ew, int eh, int hidden);
     void setZoom(int percent);
     void setZoomAnchor(float sourceX, float sourceY, float fracX, float fracY);
@@ -331,7 +356,11 @@ struct Renderer {
     void setFollowCursorPan(bool enabled);
     void releaseWinAndSurface(ANativeWindow** anw, EGLSurface* esfc);
     void refreshContext();
+    void refreshSecondWindow();
+    void updateSurfaceAvailable();
     void redrawLocked(bool* waitingForBuffers);
+    void redrawSecondLocked(LorieBuffer* buffer, const struct lorie_monitor_area* area, float cursorX, float cursorY);
+    void uploadCursor();
     bool shouldWait(bool* waitingForBuffers);
     void threadLoop();
     void bindTexture(GLuint id) const;

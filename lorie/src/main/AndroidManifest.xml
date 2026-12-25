@@ -46,6 +46,17 @@
             android:windowSoftInputMode="stateHidden|adjustNothing"
             android:exported="false" />
         <activity
+            android:name=".SecondMonitor$MonitorActivity"
+            android:taskAffinity=".SecondMonitor"
+            android:label="@string/lorie_second_monitor"
+            android:icon="@mipmap/lorie_ic_launcher"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen"
+            android:launchMode="singleTask"
+            android:excludeFromRecents="true"
+            android:configChanges="fontScale|orientation|screenSize|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|screenLayout|touchscreen|uiMode|smallestScreenSize|density|colorMode"
+            android:resizeableActivity="true"
+            android:exported="false" />
+        <activity
             android:theme="@style/Theme.AppCompat.DayNight"
             android:excludeFromRecents="true"
             android:name=".LoriePreferences"

@@ -180,8 +180,12 @@ public class TouchInputHandler {
         return ((currentBS & mask) != 0);
     }
 
+    /** Handles input of the window at external display, which has neither pointer capture nor zoom. */
+    private final boolean mIsSecondMonitor;
+
     private TouchInputHandler(MainActivity activity, RenderData renderData,
-                              final InputEventSender injector, boolean isTouchpad) {
+                              final InputEventSender injector, boolean isTouchpad, boolean isSecondMonitor) {
+        mIsSecondMonitor = isSecondMonitor;
         if (injector == null)
             throw new NullPointerException();
 
@@ -195,7 +199,7 @@ public class TouchInputHandler {
         }
 
         GestureListener listener = new GestureListener();
-        if (!isTouchpad)
+        if (!isTouchpad && !isSecondMonitor)
             activity.getLorieView().setSyncListener(listener::onCursorMoveSynced);
         mScroller = new GestureDetector(/*desktop*/ activity, listener, null, false);
 
@@ -222,7 +226,7 @@ public class TouchInputHandler {
 
         setInputMode(InputMode.TRACKPAD);
         mDexListener = new DexListener(activity);
-        mTouchpadHandler = isTouchpad ? null : new TouchInputHandler(activity, mRenderData, injector, true);
+        mTouchpadHandler = isTouchpad ? null : new TouchInputHandler(activity, mRenderData, injector, true, isSecondMonitor);
 
         refreshInputDevices();
         mInputDeviceListener = new InputManager.InputDeviceListener() {
@@ -252,7 +256,11 @@ public class TouchInputHandler {
     }
 
     public TouchInputHandler(MainActivity activity, final InputEventSender injector) {
-        this(activity, null, injector, false);
+        this(activity, null, injector, false, false);
+    }
+
+    public static TouchInputHandler forSecondMonitor(MainActivity activity, final InputEventSender injector) {
+        return new TouchInputHandler(activity, null, injector, false, true);
     }
 
     public void onDestroy() {
@@ -366,7 +374,7 @@ public class TouchInputHandler {
             // not zoom the X11 screen. Pinch-zoom stays available for on-screen touch and the extra-keys bar.
             boolean fromHardwareTouchpad = (event.getSource() & InputDevice.SOURCE_TOUCHPAD) == InputDevice.SOURCE_TOUCHPAD
                     || isDexEvent(event);
-            if (!(mInputStrategy instanceof InputStrategyInterface.NullInputStrategy) && !fromHardwareTouchpad)
+            if (!(mInputStrategy instanceof InputStrategyInterface.NullInputStrategy) && !fromHardwareTouchpad && !mIsSecondMonitor)
                 mZoomer.onTouchEvent(event);
             mTapDetector.onTouchEvent(event);
             mSwipePinchDetector.onTouchEvent(event);
@@ -434,6 +442,9 @@ public class TouchInputHandler {
     }
 
     public void setCapturingEnabled(boolean enabled) {
+        if (mIsSecondMonitor)
+            return;
+
         enabled &= mActivity.getLorieView().connected();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             if (mInjector.pointerCapture && enabled)

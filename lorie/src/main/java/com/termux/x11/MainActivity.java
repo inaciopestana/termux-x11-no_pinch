@@ -96,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
     private final Runnable connectRetry = this::tryConnect;
     FrameLayout frm;
     TouchInputHandler mInputHandler;
+    private SecondMonitor secondMonitor;
     protected ICmdEntryInterface service = null;
     public TermuxX11ExtraKeys mExtraKeys;
     private DisplayManager displayManager;
@@ -381,6 +382,9 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        if (tag.isEmpty())
+            secondMonitor = new SecondMonitor(this);
+
         ImeHeightProvider.assistActivity(this);
 
         IBinder pendingConnection = app.pendingConnections.remove(tag);
@@ -419,6 +423,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         handler.removeCallbacks(screenIdleTimeoutCheck);
         handler.removeCallbacks(serverWatchdog);
+        if (secondMonitor != null)
+            secondMonitor.destroy();
         if (mInputHandler != null)
             mInputHandler.onDestroy();
         instances.values().removeIf(ref -> ref.get() == this);
@@ -751,6 +757,8 @@ public class MainActivity extends AppCompatActivity {
                 getLorieView().triggerCallback();
                 clientConnectedStateChanged();
                 getLorieView().reloadPreferences(prefs);
+                if (secondMonitor != null)
+                    secondMonitor.onConnected();
             } else
                 scheduleConnect();
         } catch (Exception e) {
@@ -814,6 +822,9 @@ public class MainActivity extends AppCompatActivity {
 
         lorieView.requestLayout();
         lorieView.invalidate();
+
+        if (secondMonitor != null)
+            secondMonitor.update();
 
         app.refreshNotificationIfShown();
     }
@@ -1028,6 +1039,8 @@ public class MainActivity extends AppCompatActivity {
         densityDpi = newConfig.densityDpi;
         applyWindowSettings();
         setTerminalToolbarView();
+        if (secondMonitor != null)
+            secondMonitor.update(); // the window could be moved to another display
     }
 
     @SuppressLint("WrongConstant")
@@ -1284,6 +1297,8 @@ public class MainActivity extends AppCompatActivity {
                 getLorieView().setPointerIcon(PointerIcon.getSystemIcon(this, PointerIcon.TYPE_NULL));
 
             applyWindowSettings();
+            if (secondMonitor != null)
+                secondMonitor.update();
         });
     }
 
@@ -1315,7 +1330,12 @@ public class MainActivity extends AppCompatActivity {
         getLorieView().requestFocus();
     }
 
+    static void setLaunchFullscreen(ActivityOptions options) {
+        nativeSetLaunchWindowingModeFullscreen(options);
+    }
+
     private static native void nativeSetLaunchWindowingModeFreeform(Object activityOptions);
+    private static native void nativeSetLaunchWindowingModeFullscreen(Object activityOptions);
 
     static {
         System.loadLibrary("Xlorie");

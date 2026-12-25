@@ -78,7 +78,18 @@ typedef struct {
         uint32_t width, height;
         char name[1024];
         uint32_t framerate;
-    } root;
+    } root; // the whole root window, `width` and `height` include the second monitor
+
+    struct {
+        uint32_t width, height;
+    } main;
+
+    struct {
+        uint32_t width, height; // zero if it is not plugged
+        char name[1024];
+        uint32_t framerate;
+    } second;
+    Bool applyingLayout;
 
     Bool dri3;
     int rendererRelock;
@@ -97,6 +108,8 @@ static lorieScreenInfo lorieScreen = {
         .root.height = 1024,
         .root.framerate = 30,
         .root.name = "screen",
+        .second.name = "external",
+        .second.framerate = 60,
         .dri3 = TRUE,
         .vblank_queue = { &lorieScreen.vblank_queue, &lorieScreen.vblank_queue },
 }, *pvfb = &lorieScreen;
@@ -196,7 +209,7 @@ void lorieSetRendererWakeupCond(int fd) {
 }
 
 void lorieActivityConnected(void) {
-    pvfb->state->drawRequested = pvfb->state->cursor.updated = true;
+    pvfb->state->drawRequested = pvfb->state->secondDrawRequested = pvfb->state->cursor.updated = true;
     pvfb->state->rendererRelock = pvfb->rendererRelock;
     lorieSendSharedServerState(pvfb->stateFd);
     lorieRegisterBuffer(LORIE_BUFFER_FROM_PIXMAP(pScreenPtr->devPrivate));
@@ -550,6 +563,13 @@ static void lorieBlockHandler(__unused void *data, __unused void *timeout) {
     ddxRequestDone();
 }
 
+static void lorieAreaToBox(const struct lorie_monitor_area *area, BoxPtr box) {
+    box->x1 = (short) area->x;
+    box->y1 = (short) area->y;
+    box->x2 = (short) (area->x + area->width);
+    box->y2 = (short) (area->y + area->height);
+}
+
 static Bool lorieRedraw(__unused ClientPtr pClient, __unused void *closure) {
     int status, nonEmpty;
     LoriePixmapPriv* priv;
@@ -584,11 +604,22 @@ static Bool lorieRedraw(__unused ClientPtr pClient, __unused void *closure) {
                 FatalError("Failed to lock the surface: %d\n", status);
         }
 
+        if (!pvfb->second.width)
+            pvfb->state->drawRequested = TRUE;
+        else {
+            // Do not redraw the monitor nothing was changed at.
+            BoxRec mainBox, secondBox;
+            lorieAreaToBox(&pvfb->state->layout.main, &mainBox);
+            lorieAreaToBox(&pvfb->state->layout.second, &secondBox);
+            if (RegionContainsRect(DamageRegion(pvfb->damage), &mainBox) != rgnOUT)
+                pvfb->state->drawRequested = TRUE;
+            if (RegionContainsRect(DamageRegion(pvfb->damage), &secondBox) != rgnOUT)
+                pvfb->state->secondDrawRequested = TRUE;
+        }
         DamageEmpty(pvfb->damage);
-        pvfb->state->drawRequested = TRUE;
     }
 
-    if (pvfb->state->drawRequested || pvfb->state->cursor.moved || pvfb->state->cursor.updated) {
+    if (pvfb->state->drawRequested || pvfb->state->secondDrawRequested || pvfb->state->cursor.moved || pvfb->state->cursor.updated) {
         pvfb->state->rootWindowTextureID = LorieBuffer_description(priv->buffer)->id;
 
         // Sending signal about pending root window changes to renderer thread.
@@ -678,9 +709,27 @@ static int lorieSetPixmapVisitWindow(WindowPtr window, void *data) {
     return WT_DONTWALKCHILDREN;
 }
 
+static void lorieSetSharedLayout(uint32_t width, uint32_t height, const struct lorie_monitor_area *main, const struct lorie_monitor_area *second) {
+    pvfb->state->layout.rootWidth = width;
+    pvfb->state->layout.rootHeight = height;
+    pvfb->state->layout.main = *main;
+    pvfb->state->layout.second = second ? *second : (struct lorie_monitor_area) {0};
+}
+
 static Bool lorieRRScreenSetSize(ScreenPtr pScreen, CARD16 width, CARD16 height, unused CARD32 mmWidth, unused CARD32 mmHeight) {
     PixmapPtr oldPixmap, newPixmap;
     BoxRec box = { 0, 0, width, height };
+
+    // Parts shown at each display are fixed while there are two of them, so clients can not resize the root window.
+    if (pvfb->second.width && !pvfb->applyingLayout)
+        return pScreen->width == width && pScreen->height == height;
+
+    if (!pvfb->applyingLayout) {
+        // Resized by some client
+        pvfb->main.width = width;
+        pvfb->main.height = height;
+        lorieSetSharedLayout(width, height, &(struct lorie_monitor_area) { 0, 0, width, height }, NULL);
+    }
 
     // Drain all pending vblanks.
     loriePerformVblanks();
@@ -734,8 +783,15 @@ static Bool lorieRRScreenSetSize(ScreenPtr pScreen, CARD16 width, CARD16 height,
     return TRUE;
 }
 
-static Bool lorieRRCrtcSet(unused ScreenPtr pScreen, RRCrtcPtr crtc, RRModePtr mode, int x, int y,
+static Bool lorieRRCrtcSet(ScreenPtr pScreen, RRCrtcPtr crtc, RRModePtr mode, int x, int y,
                Rotation rotation, int numOutput, RROutputPtr *outputs) {
+    if (pvfb->second.width)
+        // The layout is defined by the displays, see lorieApplyLayout()
+        return crtc && crtc->mode == mode && crtc->x == x && crtc->y == y && crtc->rotation == rotation;
+
+    if (crtc && crtc != rrGetScrPriv(pScreen)->crtcs[0])
+        return FALSE; // There is no display for it
+
     return (crtc && mode) ? RRCrtcNotify(crtc, mode, x, y, rotation, NULL, numOutput, outputs) : FALSE;
 }
 
@@ -744,11 +800,90 @@ static Bool lorieRRGetInfo(unused ScreenPtr pScreen, Rotation *rotations) {
     return TRUE;
 }
 
+static RROutputPtr lorieCreateOutput(ScreenPtr pScreen, char *name, RRCrtcPtr *crtc) {
+    RROutputPtr output;
+    if (!(*crtc = RRCrtcCreate(pScreen, NULL))
+        || !RRCrtcGammaSetSize(*crtc, 256)
+        || !(output = RROutputCreate(pScreen, name, 1024, NULL)))
+        return NULL;
+
+    output->nameLength = (int) strlen(output->name);
+    if (!RROutputSetClones(output, NULL, 0) || !RROutputSetCrtcs(output, crtc, 1))
+        return NULL;
+    return output;
+}
+
+/*
+ * Main monitor is always at 0,0 and the second one is at the right of it.
+ * The root window contains both of them and the renderer shows the needed part of it at each display.
+ */
+static Bool lorieApplyLayout(ScreenPtr pScreen) {
+    rrScrPrivPtr pScrPriv = rrGetScrPriv(pScreen);
+    RROutputPtr mainOutput = pScrPriv->outputs[0], secondOutput = pScrPriv->outputs[1];
+    RRCrtcPtr mainCrtc = pScrPriv->crtcs[0], secondCrtc = pScrPriv->crtcs[1];
+    struct lorie_monitor_area main = {0}, second = {0};
+    RRModePtr mode;
+    uint32_t width, height;
+    Bool ret = TRUE;
+
+    pvfb->applyingLayout = TRUE;
+
+    if (!(mode = lorieCvt((int) pvfb->main.width, (int) pvfb->main.height, (int) pvfb->root.framerate))) {
+        pvfb->applyingLayout = FALSE;
+        return FALSE;
+    }
+    // The mode can be a bit narrower than requested
+    main.width = mode->mode.width;
+    main.height = mode->mode.height;
+    RROutputSetModes(mainOutput, &mode, 1, 0);
+    RROutputSetConnection(mainOutput, RR_Connected);
+    RRCrtcNotify(mainCrtc, mode, 0, 0, RR_Rotate_0, NULL, 1, &mainOutput);
+
+    if (pvfb->second.width && (mode = lorieCvt((int) pvfb->second.width, (int) pvfb->second.height, (int) pvfb->second.framerate))) {
+        second.x = main.width;
+        second.width = mode->mode.width;
+        second.height = mode->mode.height;
+        memcpy(secondOutput->name, pvfb->second.name, sizeof(pvfb->second.name));
+        secondOutput->nameLength = (int) strlen(secondOutput->name);
+        RROutputSetModes(secondOutput, &mode, 1, 1);
+        RROutputSetConnection(secondOutput, RR_Connected);
+        RRCrtcNotify(secondCrtc, mode, (int) second.x, 0, RR_Rotate_0, NULL, 1, &secondOutput);
+        if (!pScrPriv->primaryOutput) {
+            // Panels and dialogs must stay at the main one
+            pScrPriv->primaryOutput = mainOutput;
+            RROutputChanged(mainOutput, FALSE);
+            pScrPriv->layoutChanged = TRUE;
+        }
+    } else {
+        pvfb->second.width = pvfb->second.height = 0;
+        if (secondCrtc->mode)
+            RRCrtcNotify(secondCrtc, NULL, 0, 0, RR_Rotate_0, NULL, 0, NULL);
+        if (secondOutput->numModes)
+            RROutputSetModes(secondOutput, NULL, 0, 0);
+        RROutputSetConnection(secondOutput, RR_Disconnected);
+    }
+
+    width = main.width + second.width;
+    height = max(main.height, second.height);
+    lorieSetSharedLayout(width, height, &main, &second);
+
+    // There is nothing to resize while screen is being initialized
+    if (pScreen->root) {
+        if (pScreen->width != width || pScreen->height != height)
+            ret = RRScreenSizeSet(pScreen, width, height, width * 254 / 10 / monitorResolution, height * 254 / 10 / monitorResolution);
+        else
+            RRTellChanged(pScreen);
+    }
+
+    pvfb->applyingLayout = FALSE;
+    pvfb->state->drawRequested = pvfb->state->secondDrawRequested = pvfb->state->cursor.moved = TRUE;
+    pthread_cond_signal(rendererCond);
+    return ret;
+}
+
 static Bool lorieRandRInit(ScreenPtr pScreen) {
     rrScrPrivPtr pScrPriv;
-    RROutputPtr output;
     RRCrtcPtr crtc;
-    RRModePtr mode;
 
     if (!RRScreenInit(pScreen))
        return FALSE;
@@ -760,19 +895,14 @@ static Bool lorieRandRInit(ScreenPtr pScreen) {
 
     RRScreenSetSizeRange(pScreen, 1, 1, 32767, 32767);
 
-    if (FALSE
-        || !(mode = lorieCvt(pScreen->width, pScreen->height, pvfb->root.framerate))
-        || !(crtc = RRCrtcCreate(pScreen, NULL))
-        || !RRCrtcGammaSetSize(crtc, 256)
-        || !(output = RROutputCreate(pScreen, pvfb->root.name, sizeof(pvfb->root.name), NULL))
-        || (output->nameLength = strlen(output->name), FalseNoop())
-        || !RROutputSetClones(output, NULL, 0)
-        || !RROutputSetModes(output, &mode, 1, 0)
-        || !RROutputSetCrtcs(output, &crtc, 1)
-        || !RROutputSetConnection(output, RR_Connected)
-        || !RRCrtcNotify(crtc, mode, 0, 0, RR_Rotate_0, NULL, 1, &output))
-        return FALSE;
-    return TRUE;
+    if (!pvfb->main.width) {
+        pvfb->main.width = pScreen->width;
+        pvfb->main.height = pScreen->height;
+    }
+
+    return lorieCreateOutput(pScreen, pvfb->root.name, &crtc)
+        && lorieCreateOutput(pScreen, pvfb->second.name, &crtc)
+        && lorieApplyLayout(pScreen);
 }
 
 void lorieWakeServer(void) {
@@ -837,7 +967,7 @@ static Bool lorieScreenInit(ScreenPtr pScreen, unused int argc, unused char **ar
 
 void lorieConfigureNotify(int width, int height, int framerate, size_t name_size, char* name) {
     ScreenPtr pScreen = pScreenPtr;
-    RROutputPtr output = RRFirstOutput(pScreen);
+    RROutputPtr output = rrGetScrPriv(pScreen)->outputs[0];
     framerate = framerate ? framerate : 30;
 
     if (output && name) {
@@ -850,19 +980,32 @@ void lorieConfigureNotify(int width, int height, int framerate, size_t name_size
         output->nameLength = strlen(output->name);
     }
 
-    if (output && width && height && (pScreen->width != width || pScreen->height != height || pvfb->root.framerate != framerate)) {
-        CARD32 mmWidth, mmHeight;
-        RRModePtr mode = lorieCvt(width, height, framerate);
-        mmWidth = ((double) (mode->mode.width)) * 25.4 / monitorResolution;
-        mmHeight = ((double) (mode->mode.width)) * 25.4 / monitorResolution;
-        RROutputSetModes(output, &mode, 1, 0);
-        RRCrtcNotify(RRFirstEnabledCrtc(pScreen), mode, 0, 0, RR_Rotate_0, NULL, 1, &output);
-        RRScreenSizeSet(pScreen, mode->mode.width, mode->mode.height, mmWidth, mmHeight);
-
+    if (width && height && (pvfb->state->layout.main.width != width || pvfb->state->layout.main.height != height || pvfb->root.framerate != framerate)) {
         log(VERBOSE, "New reported framerate is %d", framerate);
+        pvfb->main.width = width;
+        pvfb->main.height = height;
         pvfb->root.framerate = framerate;
         pvfb->vblank_interval = 1000000 / pvfb->root.framerate;
+        lorieApplyLayout(pScreen);
     }
+}
+
+void lorieConfigureSecondMonitor(int width, int height, int framerate, size_t name_size, char* name) {
+    framerate = framerate ? framerate : 60;
+
+    if (width <= 0 || height <= 0)
+        width = height = 0;
+
+    if (pvfb->second.width == width && pvfb->second.height == height && (!width || pvfb->second.framerate == framerate))
+        return;
+
+    log(INFO, "Second monitor: %dx%d@%d", width, height, framerate);
+    memset(pvfb->second.name, 0, sizeof(pvfb->second.name));
+    strncpy(pvfb->second.name, name && name_size ? name : "external", sizeof(pvfb->second.name) - 1);
+    pvfb->second.width = width;
+    pvfb->second.height = height;
+    pvfb->second.framerate = framerate;
+    lorieApplyLayout(pScreenPtr);
 }
 
 void InitOutput(ScreenInfo * screen_info, int argc, char **argv) {
@@ -968,7 +1111,8 @@ void loriePresentAfterFlip(__unused RRCrtcPtr crtc, uint64_t event_id, uint64_t 
     // Since we do not invoke DRM API or anything similar we do not need to implement this as callback
     // For some reason calling present_event_notify in BlockHandler or as QueueWorkProc/eventfd callback
     // adds some delay which may be easily avoided this way.
-    static BoxRec box = { 0, 0, 1, 1 }; // lorieRedraw only checks if it is empty or not.
+    // Flipped pixmap always covers the whole root window, so both monitors must be redrawn.
+    BoxRec box = { 0, 0, (short) pvfb->root.width, (short) pvfb->root.height };
     RegionReset(DamageRegion(pvfb->damage), &box);
     pvfb->current_msc = min(pvfb->current_msc + 1, target_msc);
     present_event_notify(event_id, ust, pvfb->current_msc);

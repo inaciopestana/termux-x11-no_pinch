@@ -666,6 +666,77 @@ void Renderer::setWindow(JNIEnv *env, jobject jsfc) {
     pthread_mutex_unlock(&stateLock);
 }
 
+void Renderer::setSecondWindow(JNIEnv *env, jobject jsfc) {
+    ANativeWindow* newWin = jsfc ? ANativeWindow_fromSurface(env, jsfc) : nullptr;
+
+    pthread_mutex_lock(&stateLock);
+    if (pendingSecondWin)
+        ANativeWindow_release(pendingSecondWin);
+
+    pendingSecondWin = newWin;
+    secondWindowChanged = true;
+    pthread_cond_signal(stateCond);
+
+    // Same as in setWindow(), the surface must not be used after SurfaceCallback::surfaceDestroyed
+    while(secondWindowChanged)
+        pthread_cond_wait(&stateChangeFinishCond, &stateLock);
+
+    pthread_mutex_unlock(&stateLock);
+}
+
+void Renderer::updateSurfaceAvailable() {
+    if (state)
+        state->surfaceAvailable = win != defaultWin || secondSfc != EGL_NO_SURFACE;
+}
+
+void Renderer::refreshSecondWindow() {
+    if (secondSfc != EGL_NO_SURFACE) {
+        eglMakeCurrent(egl_display, sfc, sfc, ctx);
+        if (eglDestroySurface(egl_display, secondSfc) != EGL_TRUE)
+            printEglError("eglDestroySurface failed (second monitor)", __LINE__);
+        secondSfc = EGL_NO_SURFACE;
+    }
+    if (secondWin)
+        ANativeWindow_release(secondWin);
+
+    secondWin = pendingSecondWin;
+    pendingSecondWin = nullptr;
+    secondWindowChanged = false;
+
+    if (secondWin && (ANativeWindow_getWidth(secondWin) <= 0 || ANativeWindow_getHeight(secondWin) <= 0)) {
+        ANativeWindow_release(secondWin);
+        secondWin = nullptr;
+    }
+
+    if (secondWin) {
+        secondSfc = eglCreateWindowSurface(egl_display, cfg, secondWin, nullptr);
+        if (secondSfc == EGL_NO_SURFACE)
+            printEglError("eglCreateWindowSurface failed (second monitor)", __LINE__);
+        else if (eglMakeCurrent(egl_display, secondSfc, secondSfc, ctx) != EGL_TRUE) {
+            printEglError("eglMakeCurrent failed (second monitor)", __LINE__);
+            eglDestroySurface(egl_display, secondSfc);
+            secondSfc = EGL_NO_SURFACE;
+        } else {
+            // Swap interval belongs to the surface
+            eglSwapInterval(egl_display, 0);
+            glDisable(GL_SCISSOR_TEST);
+            glClearColor(0.f, 0.f, 0.f, 1.f);
+            glClear(GL_COLOR_BUFFER_BIT);
+            eglSwapBuffers(egl_display, secondSfc);
+        }
+        eglMakeCurrent(egl_display, sfc, sfc, ctx);
+        if (secondSfc == EGL_NO_SURFACE) {
+            ANativeWindow_release(secondWin);
+            secondWin = nullptr;
+        }
+    }
+
+    updateSurfaceAvailable();
+    if (state)
+        state->secondDrawRequested = secondSfc != EGL_NO_SURFACE;
+    log("Xlorie: second monitor surface applied: %p\n", secondSfc);
+}
+
 void Renderer::releaseWinAndSurface(ANativeWindow** anw, EGLSurface *esfc) {
     if (esfc && *esfc && *esfc != defaultSfc) {
         // Requeue the dequeued buffer, causes flickering during window reconfiguring
@@ -742,8 +813,7 @@ void Renderer::refreshContext() {
     if (!win) {
         win = defaultWin;
         eglMakeCurrent(egl_display, defaultSfc, defaultSfc, ctx);
-        if (state)
-            state->surfaceAvailable = false;
+        updateSurfaceAvailable();
         return;
     }
 
@@ -752,8 +822,7 @@ void Renderer::refreshContext() {
         return vprintEglError("eglCreateWindowSurface failed", __LINE__);
 
     if (eglMakeCurrent(egl_display, sfc, sfc, ctx) != EGL_TRUE) {
-        if (state)
-            state->surfaceAvailable = false;
+        updateSurfaceAvailable();
         return vprintEglError("eglMakeCurrent failed", __LINE__);
     }
 
@@ -794,6 +863,63 @@ static float panToCursor(float offset, float cursor, float shown, float total) {
     return fmaxf(0.f, fminf(offset, total - shown));
 }
 
+void Renderer::uploadCursor() {
+    log("Xlorie: updating cursor\n");
+    lorie_mutex_lock(&state->cursor.lock, &state->cursor.lockingPid, connFd());
+    state->cursor.updated = false;
+    bindTexture(cursor.id);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, (GLsizei) state->cursor.width, (GLsizei) state->cursor.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, state->cursor.bits);
+    lorie_mutex_unlock(&state->cursor.lock, &state->cursor.lockingPid);
+}
+
+// Draws a part of the root window belonging to the second monitor to the window at the external display.
+void Renderer::redrawSecondLocked(LorieBuffer* buffer, const struct lorie_monitor_area* area, float cursorX, float cursorY) {
+    const LorieBuffer_Desc *desc = LorieBuffer_description(buffer);
+    float xfactor = desc->type == LORIEBUFFER_FD ? (float) desc->width / (float) desc->stride : 1.f;
+    int surfaceW = ANativeWindow_getWidth(secondWin), surfaceH = ANativeWindow_getHeight(secondWin);
+    float scale = fminf((float) surfaceW / (float) area->width, (float) surfaceH / (float) area->height);
+    int w = (int) lroundf((float) area->width * scale), h = (int) lroundf((float) area->height * scale);
+    EGLSync fence;
+
+    // The mode is up to 7 pixels narrower than the window, it is better to stretch it than to show a black line
+    if (surfaceW - w < CVT_H_GRANULARITY)
+        w = surfaceW;
+    if (surfaceH - h < CVT_H_GRANULARITY)
+        h = surfaceH;
+
+    if (eglMakeCurrent(egl_display, secondSfc, secondSfc, ctx) != EGL_TRUE)
+        return (void) printEglError("eglMakeCurrent failed (second monitor)", __LINE__);
+
+    glDisable(GL_SCISSOR_TEST);
+    glViewport(0, 0, surfaceW, surfaceH);
+    glClearColor(0.f, 0.f, 0.f, 1.f);
+    glClear(GL_COLOR_BUFFER_BIT);
+    glViewport((surfaceW - w) / 2, (surfaceH - h) / 2, w, h);
+
+    lockServerState(state, connFd());
+    if (state->rendererRelock)
+        syncRootForGpu(buffer);
+
+    LorieBuffer_bindTexture(buffer);
+    drawRegion(0, -1.f, -1.f, 1.f, 1.f,
+               (float) area->x / (float) desc->width * xfactor, (float) area->y / (float) desc->height,
+               (float) (area->x + area->width) / (float) desc->width * xfactor,
+               (float) (area->y + area->height) / (float) desc->height,
+               LorieBuffer_isRgba(buffer));
+    fence = eglCreateSyncKHR(egl_display, EGL_SYNC_FENCE_KHR, nullptr);
+    glFlush();
+    drawCursor((float) area->width, (float) area->height, (float) area->x, (float) area->y, cursorX, cursorY);
+    glFlush();
+
+    waitForFence(egl_display, fence, 0);
+    lorie_mutex_unlock(&state->lock, &state->lockingPid);
+
+    if (eglSwapBuffers(egl_display, secondSfc) != EGL_TRUE)
+        printEglError("Failed to swap buffers (second monitor)", __LINE__);
+
+    eglMakeCurrent(egl_display, sfc, sfc, ctx);
+}
+
 void Renderer::redrawLocked(bool* waitingForBuffers) {
     float xfactor = 1.f;
     const LorieBuffer_Desc *desc = nullptr;
@@ -815,17 +941,71 @@ void Renderer::redrawLocked(bool* waitingForBuffers) {
 
     desc = LorieBuffer_description(buffer);
 
+    // Part of the root window the main display shows, the rest of it belongs to the second monitor.
+    const struct lorie_monitor_area area = state->layout.main, secondArea = state->layout.second;
+    if (desc->width != state->layout.rootWidth || desc->height != state->layout.rootHeight) {
+        log("Buffer %llu does not fit the layout, expecting %dx%d, got %dx%d", state->rootWindowTextureID,
+            state->layout.rootWidth, state->layout.rootHeight, desc->width, desc->height);
+        // Otherwise rendererShouldWait sees drawRequested or a pending cursor update and busy-spins
+        // retrying this same mismatch instead of waiting for the buffer of the requested size.
+        state->drawRequested = state->secondDrawRequested = FALSE;
+        *waitingForBuffers = true;
+        return;
+    }
+
+    const bool hasSecond = secondSfc != EGL_NO_SURFACE && secondArea.width;
+    const bool cursorChanged = state->cursor.moved || state->cursor.updated;
+    if (hasSecond) {
+        state->cursor.moved = FALSE;
+        if (state->cursor.updated)
+            uploadCursor();
+    }
+
+    auto cursorX = (float) state->cursor.x, cursorY = (float) state->cursor.y; // snapshot, cursor.x/y is updated lock-free
+    if (hasSecond) {
+        // Only the monitor having something changed is redrawn. The cursor must be erased from the one it left,
+        // and it is considered to be on both of them near the border, its image is up to 512 pixels wide.
+        const bool onMain = cursorX - 512.f < (float) area.width, onSecond = cursorX + 512.f >= (float) secondArea.x;
+        const bool redrawMain = state->drawRequested || (cursorChanged && (onMain || cursorWasOnMain));
+        const bool redrawSecond = state->secondDrawRequested || (cursorChanged && (onSecond || cursorWasOnSecond));
+        cursorWasOnMain = onMain;
+        cursorWasOnSecond = onSecond;
+
+        state->secondDrawRequested = false;
+        if (redrawSecond)
+            redrawSecondLocked(buffer, &secondArea, cursorX, cursorY);
+
+        if (win != defaultWin && !redrawMain) {
+            // Do not touch drawRequested here, it could be set after we checked it
+            state->waitForNextFrame = true;
+            state->renderedFrames++;
+            return;
+        }
+    } else {
+        state->secondDrawRequested = false;
+        cursorWasOnMain = cursorWasOnSecond = true;
+    }
+
+    if (win == defaultWin) {
+        // Only the second monitor is visible. The main window is redrawn completely once its surface is back
+        if (state->cursor.updated)
+            uploadCursor();
+        state->cursor.moved = state->drawRequested = FALSE;
+        state->waitForNextFrame = true;
+        return;
+    }
+
     int alignedExpectedW = expectedW - (expectedW % CVT_H_GRANULARITY);
 
-    if (!expectedW || !expectedH || desc->height != expectedH ||
-        (desc->width != alignedExpectedW && desc->width != expectedW)) {
+    if (!expectedW || !expectedH || area.height != expectedH ||
+        (area.width != alignedExpectedW && area.width != expectedW)) {
         log("Buffer %llu is not of expected size, expecting %dx%d or %dx%d, got %dx%d",
             state->rootWindowTextureID, alignedExpectedW, expectedH, expectedW, expectedH,
-            desc->width, desc->height);
+            area.width, area.height);
         // Otherwise rendererShouldWait sees drawRequested or a pending cursor update and busy-spins
         // retrying this same mismatch instead of waiting for the buffer of the requested size.
         state->drawRequested = FALSE;
-        *waitingForBuffers = true;
+        *waitingForBuffers = !hasSecond;
         return;
     }
 
@@ -852,7 +1032,7 @@ void Renderer::redrawLocked(bool* waitingForBuffers) {
         renderViewportY = (int) lroundf(centerY - (float) renderViewportH / 2.f);
     }
 
-    auto sourceWidth = (float) desc->width, sourceHeight = (float) desc->height;
+    auto sourceWidth = (float) area.width, sourceHeight = (float) area.height;
     auto logicalSourceWidth = (float) expectedW, logicalSourceHeight = (float) expectedH;
     if (zoomPercent > 100) {
         float requestedScale = (float) zoomPercent / 100.f;
@@ -883,8 +1063,6 @@ void Renderer::redrawLocked(bool* waitingForBuffers) {
         if (other >= 0.f && (!bottomHidden || zoomPercent == 100))
             panSourceTop = other;
     }
-
-    auto cursorX = (float) state->cursor.x, cursorY = (float) state->cursor.y; // snapshot, cursor.x/y is updated lock-free
 
     if (pinchAnchorSourceX >= 0.f) {
         panSourceLeft = fmaxf(0.f, fminf(pinchAnchorSourceX - pinchAnchorFracX * sourceWidth, (float) expectedW - sourceWidth));
@@ -931,16 +1109,11 @@ void Renderer::redrawLocked(bool* waitingForBuffers) {
     fence = eglCreateSyncKHR(egl_display, EGL_SYNC_FENCE_KHR, nullptr);
     glFlush();
 
-    if (state->cursor.updated) {
-        log("Xlorie: updating cursor\n");
-        lorie_mutex_lock(&state->cursor.lock, &state->cursor.lockingPid, connFd());
-        state->cursor.updated = false;
-        bindTexture(cursor.id);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, (GLsizei) state->cursor.width, (GLsizei) state->cursor.height, 0, GL_RGBA, GL_UNSIGNED_BYTE, state->cursor.bits);
-        lorie_mutex_unlock(&state->cursor.lock, &state->cursor.lockingPid);
+    if (!hasSecond) {
+        if (state->cursor.updated)
+            uploadCursor();
+        state->cursor.moved = FALSE;
     }
-
-    state->cursor.moved = FALSE;
     drawCursor(sourceWidth, sourceHeight, sourceLeft, sourceTop, cursorX, cursorY);
     glFlush();
 
@@ -971,11 +1144,13 @@ bool Renderer::shouldWait(bool *waitingForBuffers) {
         // as soon as the viewport is reapplied, and no new buffer is going to arrive.
         viewportChanged = false;
         *waitingForBuffers = false;
+        if (state)
+            state->drawRequested = true;
     }
     pthread_spin_lock(&bufferLock);
     buffersChanged = !xorg_list_is_empty(&addedBuffers) || !xorg_list_is_empty(&removedBuffers);
     pthread_spin_unlock(&bufferLock);
-    if (stateChanged || windowChanged || buffersChanged)
+    if (stateChanged || windowChanged || secondWindowChanged || buffersChanged)
         // If there are pending changes we should process them immediately.
         return false;
 
@@ -989,7 +1164,7 @@ bool Renderer::shouldWait(bool *waitingForBuffers) {
         // Even in the case if there are pending changes, we can not draw it without rendering surface
         return true;
 
-    if (state->drawRequested || state->cursor.moved || state->cursor.updated)
+    if (state->drawRequested || state->secondDrawRequested || state->cursor.moved || state->cursor.updated)
         // X server reported drawing or cursor changes, no need to wait.
         return false;
 
@@ -1017,11 +1192,19 @@ void Renderer::threadLoop() {
             waitingForBuffers = false;
 
             if (state)
-                state->surfaceAvailable = win != defaultWin;
-            else if (win != defaultWin) {
-                glClearColor(0, 0, 0, 0);
-                glClear(GL_COLOR_BUFFER_BIT);
-                eglSwapBuffers(egl_display, sfc);
+                updateSurfaceAvailable();
+            else {
+                if (win != defaultWin) {
+                    glClearColor(0, 0, 0, 0);
+                    glClear(GL_COLOR_BUFFER_BIT);
+                    eglSwapBuffers(egl_display, sfc);
+                }
+                if (secondSfc != EGL_NO_SURFACE && eglMakeCurrent(egl_display, secondSfc, secondSfc, ctx) == EGL_TRUE) {
+                    glClearColor(0, 0, 0, 1);
+                    glClear(GL_COLOR_BUFFER_BIT);
+                    eglSwapBuffers(egl_display, secondSfc);
+                    eglMakeCurrent(egl_display, sfc, sfc, ctx);
+                }
             }
 
             if (oldState)
@@ -1030,6 +1213,9 @@ void Renderer::threadLoop() {
 
         if (windowChanged)
             refreshContext();
+
+        if (secondWindowChanged)
+            refreshSecondWindow();
 
         // Attach all pending buffers to GL.
         pthread_spin_lock(&bufferLock);
@@ -1044,7 +1230,7 @@ void Renderer::threadLoop() {
         pthread_mutex_unlock(&stateLock);
 
         if (state && state->surfaceAvailable && !state->waitForNextFrame &&
-            (state->drawRequested || state->cursor.moved || state->cursor.updated))
+            (state->drawRequested || state->secondDrawRequested || state->cursor.moved || state->cursor.updated))
             redrawLocked(&waitingForBuffers);
 
         pthread_spin_lock(&bufferLock);
@@ -1072,6 +1258,10 @@ void Renderer::threadLoop() {
     glDeleteProgram(g_texture_program_bgra);
     glDeleteTextures(1, &cursor.id);
     eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    if (secondSfc != EGL_NO_SURFACE)
+        eglDestroySurface(egl_display, secondSfc);
+    if (secondWin)
+        ANativeWindow_release(secondWin);
     if (sfc != defaultSfc) // defensive; setWindow(nullptr) already reverts this before onDetachedFromWindow runs
         eglDestroySurface(egl_display, sfc);
     eglDestroySurface(egl_display, defaultSfc);

@@ -469,6 +469,19 @@ public class LorieView extends SurfaceView implements InputStub {
         return p.x == 0 || p.y == 0 ? null : new Rational(p.x, p.y);
     }
 
+    /** Width of the main monitor in X screen pixels, the second monitor starts right after it. */
+    public int getScreenWidth() {
+        return p.x;
+    }
+
+    /** Surface at the external display the second monitor is drawn to, null if there is none. */
+    void setSecondSurface(Surface surface) { secondSurfaceChanged(mNativeContext, surface); }
+    @FastNative private native void secondSurfaceChanged(long ptr, Surface surface);
+
+    /** Plugs the second monitor to the X screen, zero size unplugs it. */
+    void sendSecondMonitorChange(int width, int height, int framerate, String name) { sendSecondMonitorChange(mNativeContext, width, height, framerate, name); }
+    @FastNative private native void sendSecondMonitorChange(long ptr, int width, int height, int framerate, String name);
+
     /** Height of the picture the soft keyboard covers instead of the picture being shrunk for it. */
     public void setObscuredBottom(int height) {
         if (obscuredBottom == height)

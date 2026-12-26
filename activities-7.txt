@@ -1,0 +1,40 @@
+Display #5 (activities from top to bottom):
+    topResumedActivity=ActivityRecord{d3aa96c u0 com.termux.x11/.SecondMonitor$MonitorActivity t19}
+    * Hist  #0: ActivityRecord{d3aa96c u0 com.termux.x11/.SecondMonitor$MonitorActivity t19}
+      Intent { flg=0x10818000 cmp=com.termux.x11/.SecondMonitor$MonitorActivity }
+      mActivityComponent=com.termux.x11/.SecondMonitor$MonitorActivity
+        mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw1080dp w1920dp h1024dp 160dpi xlrg long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1024) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=ROT
+        mOverrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir sw1080dp w1920dp h1024dp 160dpi xlrg long land ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1024) mMaxBounds=Rect(0, 0 - 1920, 1080
+      CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw1080dp w1920dp h1024dp 160dpi xlrg long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1024) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotatio
+      RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0
+      ResolvedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir sw1080dp w1920dp h1024dp ?density ?lsize ?long ?ldr ?wideColorGamut land ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 1920, 1024) mM
+      windows=[Window{324e8d0 u0 com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity}]
+          mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw1080dp w1920dp h1080dp 160dpi xlrg long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotation=R
+          mOverrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir sw1080dp w1920dp h1080dp 160dpi xlrg long land ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 10
+        CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw1080dp w1920dp h1080dp 160dpi xlrg long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisplayRotat
+        RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0,
+    Resumed: ActivityRecord{d3aa96c u0 com.termux.x11/.SecondMonitor$MonitorActivity t19}
+Display #0 (activities from top to bottom):
+        mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h768dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1536) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION_0
+        mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h768dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1536) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION
+      CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h768dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1536) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTAT
+      RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0
+      ResolvedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir sw800dp w1280dp h768dp ?density ?lsize ?long ?ldr ?wideColorGamut land ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 2560, 1536) mMax
+        mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h800dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1600) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION_0
+        mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h768dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1536) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION
+      CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h768dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1536) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTAT
+      RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0
+      ResolvedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir sw800dp w1280dp h768dp ?density ?lsize ?long ?ldr ?wideColorGamut land ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=Rect(0, 0 - 2560, 1536) mMax
+          mGlobalConfig={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h800dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1600) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATION
+          mOverrideConfig={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h800dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1600) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROTATI
+        CurrentConfiguration={1.0 310mcc260mnc [en_US] ldltr sw800dp w1280dp h800dp 320dpi xlrg land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2560, 1600) mAppBounds=Rect(0, 0 - 2560, 1600) mMaxBounds=Rect(0, 0 - 2560, 1600) mDisplayRotation=ROT
+        RequestedOverrideConfiguration={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0,
+  ResumedActivity: ActivityRecord{d3aa96c u0 com.termux.x11/.SecondMonitor$MonitorActivity t19}
+  overrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir sw1080dp w1920dp h1080dp 160dpi xlrg long land ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1920, 1080) mAppBounds=Rect(0, 0 - 1920, 1080) mMaxBounds=Rect(0, 0 - 1920, 1080) mDisp
+  mCurrentFocus=Window{324e8d0 u0 com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity}
+  mFocusedApp=ActivityRecord{d3aa96c u0 com.termux.x11/.SecondMonitor$MonitorActivity t19}
+  mHoldScreenWindow=Window{324e8d0 u0 com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity}
+  mLastWakeLockHoldingWindow=Window{324e8d0 u0 com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity}
+      overrideConfig={0.0 ?mcc0mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mMaxBounds=Rect(0, 0 - 0, 0) mDisplayRotati
+        * ActivityRecord{d3aa96c u0 com.termux.x11/.SecondMonitor$MonitorActivity t19}
+    mFocusedWindow=Window{324e8d0 u0 com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity}

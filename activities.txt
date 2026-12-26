@@ -1,0 +1,5 @@
+Display #2 (activities from top to bottom):
+    topResumedActivity=ActivityRecord{8d206bf u0 com.termux.x11/.SecondMonitor$MonitorActivity t9}
+Display #0 (activities from top to bottom):
+    topResumedActivity=ActivityRecord{cab7812 u0 com.termux.x11/.MainActivity t8}
+  ResumedActivity: ActivityRecord{8d206bf u0 com.termux.x11/.SecondMonitor$MonitorActivity t9}

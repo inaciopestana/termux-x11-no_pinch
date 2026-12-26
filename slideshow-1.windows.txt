@@ -1,0 +1,32 @@
+== 0x2600005
+xwininfo: Window id: 0x2600005 "presenter"
+  Absolute upper-left X:  0
+  Absolute upper-left Y:  0
+  Width: 2560
+  Height: 1600
+_NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN, _NET_WM_STATE_FOCUSED
+_NET_WM_FULLSCREEN_MONITORS(CARDINAL) = 0, 0, 0, 0
+WM_NORMAL_HINTS(WM_SIZE_HINTS):
+		window gravity: Static
+== 0x2600004
+xwininfo: Window id: 0x2600004 "slide"
+  Absolute upper-left X:  2560
+  Absolute upper-left Y:  0
+  Width: 1920
+  Height: 1080
+_NET_WM_STATE(ATOM) = _NET_WM_STATE_FULLSCREEN
+_NET_WM_FULLSCREEN_MONITORS(CARDINAL) = 1, 1, 1, 1
+WM_NORMAL_HINTS(WM_SIZE_HINTS):
+		program specified location: 2560, 0
+		window gravity: Static
+== 0x1c00001
+xwininfo: Window id: 0x1c00001 "presenter"
+  Absolute upper-left X:  104
+  Absolute upper-left Y:  330
+  Width: 792
+  Height: 566
+_NET_WM_STATE(ATOM) = 
+_NET_WM_FULLSCREEN_MONITORS:  not found.
+WM_NORMAL_HINTS(WM_SIZE_HINTS):
+		program specified location: 104, 330
+		window gravity: Static

@@ -1,0 +1,60 @@
+android 15, 35
+main monitor 2560x1600
+ok    main monitor is reported
+ok    nothing at the second output
+--- plugging 1920x1080
+external display id 2
+ok    second monitor is at the right of the main one
+ok    root window contains both
+ok    it has the size of the display
+--- input
+ok    touch at the middle of the second monitor: pointer is at 3519 539
+ok    touch at the main one: pointer is at 1499 1299
+ok    mouse at the second monitor: pointer is at 4060 900
+ok    mouse at the main one: pointer is at 2000 1300
+--- slide show and presenter view
+	This is xfwm4 version 4.20.0 (revision unknown) for Xfce 4.20
+--- unplugging
+ok    second monitor is gone
+ok    root window has the size of the main monitor
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+start: SM_CMONITORS 1, virtual 2560x1600
+  monitor 1 \\.\DISPLAY1 0,0 2560x1600 primary
+after plugging: SM_CMONITORS 2, virtual 4480x1600
+  monitor 1 \\.\DISPLAY1 0,0 2560x1600 primary
+  monitor 2 \\.\DISPLAY2 2560,0 1920x1080
+  slides window 2560,0 1920x1080
+after unplugging: SM_CMONITORS 1, virtual 2560x1600
+  monitor 1 \\.\DISPLAY1 0,0 2560x1600 primary
+ok    Wine saw one monitor, then two, then one
+ok    full screen window was placed at the second monitor
+--- plugging again, other size, tablet window in background
+ok    plugged again with another size
+ok    second monitor is drawn while the main window is hidden
+--- closing it by the user and bringing it back
+ok    switched off by the preference
+ok    switched on by the preference
+--- application restarted
+ok    unplugged when the application is gone
+ok    plugged after restart
+--- X server reset
+ok    both monitors survive reset of the X server
+--- display not accepting activities
+Component {com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity} new state: disabled
+ok    shown as a presentation
+--- external desktop with windows
+--------- beginning of main
+12-26 02:13:21.500  4602  4602 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-26 02:13:21.500  4602  4602 D SecondMonitor: display 5 "Overlay #1" flags 0x88 state 2
+12-26 02:13:21.502  4602  4602 I SecondMonitor: attempt 1 to show second monitor at Display id 5: DisplayInfo{"Overlay #1", displayId 5, displayGroupId 0, FLAG_PRESENTATION, FLAG_TRUSTED, real 1920 x 1080, largest app 1920 x 1080, smallest app 1920 x 1080, appVsyncOff 0, presDeadline 33333332, mode 5, renderFrameRate 60.000004, defaultMode 5, userPreferredModeId -1, supportedModes [{id=5, width=1920, height=1080, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], appsSupportedModes [{id=5, width=1920, height=1080, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN}, DisplayMetrics{density=1.0, width=1920, height=1080, scaledDensity=1.0, xdpi=160.0, ydpi=160.0}, isValid=true
+12-26 02:13:23.019  4602  4602 I SecondMonitor: second monitor is 1920x1080
+ok    it takes the whole display
+--- cost
+ 2878 root         20   0  15G 164M 107M S 44.8   4.1   0:16.20 app_process / com.termux.x11.CmdEntryPoint :1 -ac -listen tcp
+ 4602 u0_a209      10 -10  16G 159M  93M S  0.0   4.0   0:02.43 com.termux.x11
+ 2877 root         20   0  10G 3.2M 2.6M S  0.0   0.0   0:00.00 sh -c cd /data/local/tmp; CLASSPATH=/data/app/~~ObDjcqMfZM5-sim3puLLLw==/com.termux.x11-RsimTUoi8HoSF9SFC0YBlg==/base.apk XKB_CONFIG_ROOT=/data/local/tmp/xkb TMPDIR=/data/local/tmp/x app_process / com.termux.x11.CmdEntryPoint :1 -ac -listen tcp
+ok    no crashes
+failures=0

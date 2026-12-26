@@ -1,0 +1,5 @@
+Screen 0: minimum 1 x 1, current 4480 x 1600, maximum 32767 x 32767
+builtin connected primary 2560x1600+0+0 0mm x 0mm
+   2560x1600     59.99* 
+external connected 1920x1080+2560+0 0mm x 0mm
+   1920x1080     59.96*+

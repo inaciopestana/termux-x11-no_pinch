@@ -20,6 +20,8 @@ say "android $(adb shell getprop ro.build.version.release), $(adb shell getprop 
 adb install -r "$APK" || exit 1
 adb shell pm grant com.termux.x11 android.permission.POST_NOTIFICATIONS
 adb shell settings put secure immersive_mode_confirmations confirmed
+# messages like "Pixel Launcher isn't responding" cover the screen and take the touches
+adb shell settings put global hide_error_dialogs 1
 adb push /usr/share/X11/xkb /data/local/tmp/xkb > /dev/null
 adb shell mkdir -p /data/local/tmp/x/.X11-unix
 CP=$(adb shell pm path com.termux.x11 | head -1 | tr -d '\r' | cut -d: -f2)
@@ -64,6 +66,8 @@ shot 2-extended
 adb shell dumpsys activity activities | grep -E "Display #|mResumedActivity|topResumedActivity|ResumedActivity" > "$OUT/activities.txt"
 
 say "--- input"
+P=$(adb shell dumpsys window windows | sed -n 's/.*Application Not Responding: \([A-Za-z0-9_.]*\).*/\1/p' | grep -v '^com.termux.x11' | sort -u)
+for p in $P; do say "$p of the emulator did not respond and covered the screen: stopped"; adb shell am force-stop "$p"; sleep 2; done
 at() { xdotool getmouselocation 2>/dev/null | sed -n 's/x:\([0-9]*\) y:\([0-9]*\).*/\1 \2/p'; }
 near() { set -- $1 $2; [ $# = 4 ] && [ $(($1 - $3)) -ge -6 ] && [ $(($1 - $3)) -le 6 ] && [ $(($2 - $4)) -ge -6 ] && [ $(($2 - $4)) -le 6 ]; }
 move() { P=$(at); check "$1: pointer is at $P" 'near "$P" "'"$2"'"'; }

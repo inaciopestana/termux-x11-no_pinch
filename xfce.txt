@@ -1,0 +1,112 @@
+
+(xfce4-session:3795): dbind-WARNING **: 03:24:00.056: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+** Message: 03:24:00.116: Failed to fetch _NET_NUMBER_OF_DESKTOPS; assuming 1
+** Message: 03:24:00.118: Failed to get _NET_WORKAREA; using full screen dimensions
+** Message: 03:24:00.120: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+** Message: 03:24:00.121: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+/usr/bin/iceauth:  creating new authority file /run/user/1001/ICEauthority
+dbus-update-activation-environment: warning: error sending to systemd: org.freedesktop.DBus.Error.Spawn.ChildExited: Process org.freedesktop.systemd1 exited with status 1
+gpg-agent: a gpg-agent is already running - not starting a new one
+
+(xfwm4:3838): dbind-WARNING **: 03:24:00.322: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+** Message: 03:24:00.846: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+
+(xfsettingsd:3904): dbind-WARNING **: 03:24:08.940: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xfwm4:3838): xfwm4-WARNING **: 03:24:09.251: Another compositing manager is running on screen 0
+
+(xfce4-panel:3915): dbind-WARNING **: 03:24:09.882: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(Thunar:3926): dbind-WARNING **: 03:24:10.051: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(migrate:3934): dbind-WARNING **: 03:24:10.121: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xfdesktop:3936): dbind-WARNING **: 03:24:10.204: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+** (xfdesktop:3936): WARNING **: 03:24:10.987: Thumbnailer failed calling GetFlavors
+
+(xfsettingsd:3976): dbind-WARNING **: 03:24:11.868: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(wrapper-2.0:4056): dbind-WARNING **: 03:24:12.626: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(wrapper-2.0:4059): dbind-WARNING **: 03:24:12.664: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xfdesktop:3936): GLib-GObject-CRITICAL **: 03:24:12.758: g_object_get_qdata: assertion 'G_IS_OBJECT (object)' failed
+
+(xfdesktop:3936): GLib-GIO-CRITICAL **: 03:24:12.758: g_file_get_path: assertion 'G_IS_FILE (file)' failed
+** Message: 03:24:12.758: Failed to load image file '(null)': Error opening file /usr/share/xfce4/backdrops/xubuntu-wallpaper.png: No such file or directory
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfdesktop:3936): GLib-GObject-CRITICAL **: 03:24:36.460: g_object_get_qdata: assertion 'G_IS_OBJECT (object)' failed
+
+(xfdesktop:3936): GLib-GIO-CRITICAL **: 03:24:36.460: g_file_get_path: assertion 'G_IS_FILE (file)' failed
+** Message: 03:24:36.460: Failed to load image file '(null)': Error opening file /usr/share/xfce4/backdrops/xubuntu-wallpaper.png: No such file or directory
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfce4-display-settings:4391): dbind-WARNING **: 03:24:37.765: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+Xlib:  extension "DPMS" missing on display "localhost:1".
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfdesktop:3936): GLib-GObject-CRITICAL **: 03:25:51.033: g_object_get_qdata: assertion 'G_IS_OBJECT (object)' failed
+
+(xfdesktop:3936): GLib-GIO-CRITICAL **: 03:25:51.033: g_file_get_path: assertion 'G_IS_FILE (file)' failed
+** Message: 03:25:51.033: Failed to load image file '(null)': Error opening file /usr/share/xfce4/backdrops/xubuntu-wallpaper.png: No such file or directory
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfce4-display-settings:5155): dbind-WARNING **: 03:25:51.829: AT-SPI: Error retrieving accessibility bus address: org.freedesktop.DBus.Error.ServiceUnknown: The name org.a11y.Bus was not provided by any .service files
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:25:52.109: Failed to temporarily disable CRTC 62.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:25:52.116: Failed to temporarily disable CRTC 64.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:25:52.128: Failed to configure CRTC 62.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:25:52.134: Failed to apply the scale, maybe the CRTC does not support transforms
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:25:52.139: Failed to configure CRTC 64.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:25:52.150: Failed to apply display settings
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfdesktop:3936): GLib-GObject-CRITICAL **: 03:26:14.509: g_object_get_qdata: assertion 'G_IS_OBJECT (object)' failed
+
+(xfdesktop:3936): GLib-GIO-CRITICAL **: 03:26:14.509: g_file_get_path: assertion 'G_IS_FILE (file)' failed
+** Message: 03:26:14.509: Failed to load image file '(null)': Error opening file /usr/share/xfce4/backdrops/xubuntu-wallpaper.png: No such file or directory
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:26:15.217: Failed to temporarily disable CRTC 62.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:26:15.229: Failed to temporarily disable CRTC 64.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:26:15.236: Failed to configure CRTC 62.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:26:15.242: Failed to apply the scale, maybe the CRTC does not support transforms
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:26:15.247: Failed to configure CRTC 64.
+
+(xfsettingsd:3904): xfsettingsd-WARNING **: 03:26:15.255: Failed to apply display settings
+Xlib:  extension "DPMS" missing on display "localhost:1".
+Xlib:  extension "DPMS" missing on display "localhost:1".
+Xlib:  extension "DPMS" missing on display "localhost:1".
+Xlib:  extension "DPMS" missing on display "localhost:1".
+
+(xfsettingsd:3904): libxfce4ui-WARNING **: 03:26:58.588: ICE I/O Error
+
+(xfsettingsd:3904): libxfce4ui-WARNING **: 03:26:58.588: Disconnected from session manager.
+
+(xfce4-panel:3915): libxfce4ui-WARNING **: 03:26:58.642: ICE I/O Error
+
+(Thunar:3926): thunar-WARNING **: 03:26:58.709: Name 'org.xfce.FileManager' lost on the message dbus.
+
+(Thunar:3926): thunar-WARNING **: 03:26:58.709: Name 'org.freedesktop.FileManager1' lost on the message dbus.
+
+(xfsettingsd:3904): xfconf-WARNING **: 03:26:59.304: Failed to set property "keyboards::/Default/Numlock": The connection is closed
+
+(xfdesktop:3936): libxfce4ui-WARNING **: 03:26:59.610: ICE I/O Error
+
+(xfdesktop:3936): libxfce4ui-WARNING **: 03:26:59.610: Disconnected from session manager.
+
+(xfdesktop:3936): GLib-GObject-CRITICAL **: 03:26:59.613: g_object_get_qdata: assertion 'G_IS_OBJECT (object)' failed
+
+(xfdesktop:3936): GLib-GIO-CRITICAL **: 03:26:59.613: g_file_get_path: assertion 'G_IS_FILE (file)' failed
+** Message: 03:26:59.613: Failed to load image file '(null)': Error opening file /usr/share/xfce4/backdrops/xubuntu-wallpaper.png: No such file or directory

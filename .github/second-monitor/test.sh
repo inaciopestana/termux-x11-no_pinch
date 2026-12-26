@@ -134,6 +134,23 @@ sleep 3
 shot 6-presentation
 check "shown as a presentation" 'outputs | grep -q "external connected 1920x1080+$W+0"'
 
+say "--- external desktop with windows"
+adb shell settings delete global overlay_display_devices; sleep 4
+adb shell pm enable 'com.termux.x11/com.termux.x11.SecondMonitor\$MonitorActivity' > /dev/null
+adb shell settings put global enable_freeform_support 1
+adb shell settings put global force_desktop_mode_on_external_displays 1
+adb shell am force-stop com.termux.x11; sleep 2
+adb shell am start -W -n com.termux.x11/.MainActivity > /dev/null; sleep 5
+adb logcat -c
+adb shell settings put global overlay_display_devices 1920x1080/160
+wait_for 'outputs | grep -q "external connected"' 25
+sleep 6
+shot 7-windows
+outputs > "$OUT/xrandr-7-windows.txt"
+adb shell dumpsys activity activities | grep -E "Display #|mWindowingMode|windowingMode=|MonitorActivity" | cut -c1-260 | head -40 > "$OUT/activities-7.txt"
+adb logcat -d -s SecondMonitor | tail -20 | tee -a "$R"
+check "it takes the whole display" 'outputs | grep -q "external connected 1920x1080+$W+0"'
+
 say "--- cost"
 adb shell top -b -n 1 -d 3 2>/dev/null | grep -E "termux|app_process" | head -4 | tee -a "$R"
 adb logcat -d > "$OUT/logcat-full.txt"

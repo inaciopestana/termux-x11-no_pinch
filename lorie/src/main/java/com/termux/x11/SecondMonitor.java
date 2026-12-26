@@ -10,9 +10,12 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.Rect;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.OutcomeReceiver;
+import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
 import android.view.KeyEvent;
@@ -42,8 +45,13 @@ import java.util.Objects;
  */
 public class SecondMonitor implements DisplayManager.DisplayListener {
     private static final String TAG = "SecondMonitor";
-    /** The activity is replaced with a presentation if it was not shown by this time. */
-    private static final long ACTIVITY_TIMEOUT_MS = 4000;
+    /** The window is considered to be refused by the system if it was not shown by this time. */
+    private static final long WINDOW_TIMEOUT_MS = 4000;
+    /**
+     * A display can refuse windows for some time after it was connected, i.e. while Samsung DeX is still starting there.
+     * The next attempt is made after such a pause, or right after the main window gets focus.
+     */
+    private static final long[] RETRY_DELAYS_MS = { 1000, 2000, 4000, 8000, 15000, 30000 };
     /** Window is being resized interactively, X clients should not be bothered with every step. */
     private static final long RESIZE_DELAY_MS = 250;
     /** Bigger displays are given half of their resolution, the picture is scaled by GPU. */
@@ -61,7 +69,10 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
     private Presentation presentation;
     private MonitorView view;
     private int sentWidth, sentHeight;
-    private final Runnable activityTimeout = this::onActivityTimeout;
+    private int failures = 0;
+    private boolean retryPending = false;
+    private final Runnable windowTimeout = this::onWindowTimeout;
+    private final Runnable retry = this::update;
     private final Runnable applySize = this::applySize;
 
     SecondMonitor(MainActivity activity) {
@@ -75,6 +86,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
     void destroy() {
         displayManager.unregisterDisplayListener(this);
         close();
+        MainActivity.handler.removeCallbacks(retry);
         inputHandler.onDestroy();
         if (current == this)
             current = null;
@@ -82,6 +94,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
 
     /** Shows or hides the monitor according to the preferences, connection state and available displays. */
     void update() {
+        retryPending = false;
         inputHandler.reloadPreferences(activity.prefs);
 
         Display target = activity.prefs.secondMonitor.get() && activity.getLorieView().connected() && isAtBuiltInDisplay(activity) ? findDisplay() : null;
@@ -93,13 +106,36 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         if (id != targetDisplayId)
             close();
 
+        if (target == null)
+            failures = 0;
+
         if (target == null || id == targetDisplayId || id == dismissedDisplayId)
             return;
 
+        MainActivity.handler.removeCallbacks(retry);
         targetDisplayId = id;
-        Log.i(TAG, "showing second monitor at " + target);
-        if (!startActivity(target))
-            showPresentation(target);
+        Log.i(TAG, "attempt " + (failures + 1) + " to show second monitor at " + target);
+        // Android takes a presentation only at displays made for it, and activities are preferred even there
+        boolean canPresent = (target.getFlags() & Display.FLAG_PRESENTATION) != 0;
+        if (failures % 2 == 1 && canPresent ? !showPresentation(target) && !startActivity(target)
+                : !startActivity(target) && !(canPresent && showPresentation(target)))
+            onFailure();
+    }
+
+    /** The main window is in front again, it is allowed to start other ones now. */
+    void onMainWindowFocused() {
+        if (targetDisplayId == Display.INVALID_DISPLAY && failures > 0) {
+            failures = 0;
+            update();
+        }
+    }
+
+    private void onFailure() {
+        targetDisplayId = Display.INVALID_DISPLAY;
+        MainActivity.handler.removeCallbacks(retry);
+        if (failures < RETRY_DELAYS_MS.length)
+            retryPending = MainActivity.handler.postDelayed(retry, RETRY_DELAYS_MS[failures]);
+        failures++;
     }
 
     /** The X server knows nothing about monitors after reconnecting. */
@@ -145,10 +181,14 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
             }
             ActivityOptions options = ActivityOptions.makeBasic();
             options.setLaunchDisplayId(display.getDisplayId());
+            // Desktops with freeform windows ignore the request for a full screen one, but take its size
+            DisplayMetrics metrics = new DisplayMetrics();
+            display.getRealMetrics(metrics);
+            options.setLaunchBounds(new Rect(0, 0, metrics.widthPixels, metrics.heightPixels));
             MainActivity.setLaunchFullscreen(options);
             activity.startActivity(intent, options.toBundle());
-            MainActivity.handler.removeCallbacks(activityTimeout);
-            MainActivity.handler.postDelayed(activityTimeout, ACTIVITY_TIMEOUT_MS);
+            MainActivity.handler.removeCallbacks(windowTimeout);
+            MainActivity.handler.postDelayed(windowTimeout, WINDOW_TIMEOUT_MS);
             return true;
         } catch (Exception e) {
             Log.e(TAG, "Failed to start activity at external display", e);
@@ -156,15 +196,14 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         }
     }
 
-    private void onActivityTimeout() {
-        Display display = targetDisplayId == Display.INVALID_DISPLAY ? null : displayManager.getDisplay(targetDisplayId);
-        if (window == null && presentation == null && display != null) {
-            Log.i(TAG, "activity was not shown at external display, trying presentation");
-            showPresentation(display);
+    private void onWindowTimeout() {
+        if (window == null && presentation == null && targetDisplayId != Display.INVALID_DISPLAY) {
+            Log.i(TAG, "the window was not shown at external display");
+            onFailure();
         }
     }
 
-    private void showPresentation(Display display) {
+    private boolean showPresentation(Display display) {
         try {
             Presentation p = new MonitorPresentation(activity, display);
             p.setOnDismissListener(dialog -> {
@@ -175,11 +214,11 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
             });
             presentation = p;
             p.show();
+            return true;
         } catch (Exception e) {
             Log.e(TAG, "Failed to show presentation at external display", e);
             presentation = null;
-            targetDisplayId = Display.INVALID_DISPLAY;
-            dismissedDisplayId = display.getDisplayId(); // Do not try it again until the display is replugged
+            return false;
         }
     }
 
@@ -190,7 +229,8 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         window = null;
         presentation = null;
         targetDisplayId = Display.INVALID_DISPLAY;
-        MainActivity.handler.removeCallbacks(activityTimeout);
+        MainActivity.handler.removeCallbacks(windowTimeout);
+        MainActivity.handler.removeCallbacks(retry);
         if (w != null)
             w.finishAndRemoveTask();
         if (p != null)
@@ -262,8 +302,8 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
     }
 
     @Override public void onDisplayChanged(int displayId) {
-        // Samsung DeX turns displays on some time after they were added
-        if (displayId != Display.DEFAULT_DISPLAY && targetDisplayId == Display.INVALID_DISPLAY)
+        // Samsung DeX turns displays on some time after they were added. This is reported very often, so attempts are limited.
+        if (displayId != Display.DEFAULT_DISPLAY && targetDisplayId == Display.INVALID_DISPLAY && !retryPending && failures < RETRY_DELAYS_MS.length)
             update();
     }
 
@@ -379,6 +419,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
     /** Window at the external display. */
     public static class MonitorActivity extends Activity {
         private SecondMonitor owner;
+        private int fullscreenAttempts = 0;
 
         @Override
         protected void onCreate(Bundle savedInstanceState) {
@@ -392,6 +433,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
             }
 
             owner.window = this;
+            owner.failures = 0;
             requestWindowFeature(Window.FEATURE_NO_TITLE);
             MonitorView view = new MonitorView(this, owner);
             setContentView(view);
@@ -401,8 +443,33 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         @Override
         public void onWindowFocusChanged(boolean hasFocus) {
             super.onWindowFocusChanged(hasFocus);
-            if (hasFocus)
+            if (hasFocus) {
                 hideSystemBars(getWindow());
+                requestFullscreen();
+            }
+        }
+
+        /** Samsung DeX and Android desktops open every activity as a window with a title bar. */
+        private void requestFullscreen() {
+            // Only once, the user can make a window of it later
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE || owner == null || fullscreenAttempts >= 3 || !isInMultiWindowMode())
+                return;
+
+            fullscreenAttempts++;
+            requestFullscreenMode(FULLSCREEN_MODE_REQUEST_ENTER, new OutcomeReceiver<>() {
+                @Override public void onResult(Void result) {
+                    Log.i(TAG, "full screen is granted");
+                    fullscreenAttempts = 3;
+                }
+
+                @Override public void onError(@NonNull Throwable e) {
+                    Log.i(TAG, "full screen is refused: " + e);
+                    MainActivity.handler.postDelayed(() -> {
+                        if (hasWindowFocus() && !isDestroyed())
+                            requestFullscreen();
+                    }, 1500);
+                }
+            });
         }
 
         @Override

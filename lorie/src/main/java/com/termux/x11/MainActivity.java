@@ -1051,6 +1051,8 @@ public class MainActivity extends AppCompatActivity {
 
         // The system bars come back when the window loses focus.
         if (hasFocus && !redirected) {
+            if (secondMonitor != null)
+                secondMonitor.onMainWindowFocused();
             applyImmersiveMode();
             LorieView.markUserActivity();
             handler.removeCallbacks(screenIdleTimeoutCheck);

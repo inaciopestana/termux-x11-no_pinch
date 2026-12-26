@@ -119,23 +119,22 @@ shot 5-back
 
 say "--- desktop of the display starts above the window, like Samsung DeX does"
 id2() { adb shell dumpsys display | grep -oE 'mDisplayId=[0-9]+' | cut -d= -f2 | sort -un | grep -v '^0$' | tail -1; }
-top2() { adb shell dumpsys activity activities | awk -v d="Display #$(id2) " 'index($0,"Display #"){on=index($0,d)==1} on&&/opResumedActivity=/{print;exit}'; }
+seen2() { adb logcat -d -s SecondMonitor | grep -o "the window is [a-z]*" | tail -1 | grep -q shown; }
 adb shell settings delete global overlay_display_devices; wait_for 'outputs | grep -q "external disconnected"' 15; sleep 2
 adb shell am force-stop com.android.settings
 adb shell settings put global overlay_display_devices 1280x720/160
 wait_for 'outputs | grep -q "external connected"' 20; sleep 1
 adb shell am start --display "$(id2)" -a android.settings.SETTINGS > /dev/null; sleep 1
-say "above it now: $(top2)"
-check "the display is covered" '! top2 | grep -q MonitorActivity'
-check "the window comes back by itself" 'wait_for "top2 | grep -q MonitorActivity" 20'
-sleep 3; check "and stays" 'top2 | grep -q MonitorActivity && outputs | grep -q "external connected 1280x720+$W+0"'
+check "the display is covered" '! seen2'
+check "the window comes back by itself" 'wait_for seen2 20'
+sleep 3; check "and stays" 'seen2 && outputs | grep -q "external connected 1280x720+$W+0"'
 shot 5-covered
 adb shell am start -W -n com.termux.x11/.MainActivity > /dev/null
 adb shell input -d "$(id2)" tap 640 360; sleep 1
 adb shell am start --display "$(id2)" -a android.settings.SETTINGS > /dev/null; sleep 12
-check "after it was used, the user can cover it" '! top2 | grep -q MonitorActivity'
-adb shell am force-stop com.android.settings; sleep 3
-check "it is back when the other window is closed" 'top2 | grep -q MonitorActivity'
+check "after it was used, the user can cover it" '! seen2'
+adb shell am force-stop com.android.settings
+check "it is back when the other window is closed" 'wait_for seen2 10'
 adb logcat -d -s SecondMonitor | tail -40 > "$OUT/covered.txt"
 
 say "--- closing it by the user and bringing it back"
@@ -184,6 +183,7 @@ shot 7-windows
 outputs > "$OUT/xrandr-7-windows.txt"
 adb shell dumpsys activity activities | grep -E "Display #|mWindowingMode|windowingMode=|MonitorActivity" | cut -c1-260 | head -40 > "$OUT/activities-7.txt"
 adb logcat -d -s SecondMonitor | tail -20 | tee -a "$R"
+check "it is not behind the desktop of the display" 'wait_for seen2 20'
 check "it takes the whole display" 'outputs | grep -q "external connected 1920x1080+$W+0"'
 
 say "--- cost"

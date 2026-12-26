@@ -55,7 +55,11 @@
             android:excludeFromRecents="true"
             android:configChanges="fontScale|orientation|screenSize|keyboard|keyboardHidden|layoutDirection|locale|mcc|mnc|navigation|screenLayout|touchscreen|uiMode|smallestScreenSize|density|colorMode"
             android:resizeableActivity="true"
-            android:exported="false" />
+            android:exported="false">
+            <!-- Samsung DeX opens it in full screen -->
+            <meta-data android:name="com.samsung.android.dex.launchwidth" android:value="0" />
+            <meta-data android:name="com.samsung.android.dex.launchheight" android:value="0" />
+        </activity>
         <activity
             android:theme="@style/Theme.AppCompat.DayNight"
             android:excludeFromRecents="true"

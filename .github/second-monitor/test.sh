@@ -117,6 +117,27 @@ check "second monitor is drawn while the main window is hidden" '! cmp -s "$OUT/
 adb shell am start -W -n com.termux.x11/.MainActivity > /dev/null; sleep 3
 shot 5-back
 
+say "--- desktop of the display starts above the window, like Samsung DeX does"
+id2() { adb shell dumpsys display | grep -oE 'mDisplayId=[0-9]+' | cut -d= -f2 | sort -un | grep -v '^0$' | tail -1; }
+top2() { adb shell dumpsys activity activities | awk -v d="Display #$(id2) " 'index($0,"Display #"){on=index($0,d)==1} on&&/opResumedActivity=/{print;exit}'; }
+adb shell settings delete global overlay_display_devices; wait_for 'outputs | grep -q "external disconnected"' 15; sleep 2
+adb shell am force-stop com.android.settings
+adb shell settings put global overlay_display_devices 1280x720/160
+wait_for 'outputs | grep -q "external connected"' 20; sleep 1
+adb shell am start --display "$(id2)" -a android.settings.SETTINGS > /dev/null; sleep 1
+say "above it now: $(top2)"
+check "the display is covered" '! top2 | grep -q MonitorActivity'
+check "the window comes back by itself" 'wait_for "top2 | grep -q MonitorActivity" 20'
+sleep 3; check "and stays" 'top2 | grep -q MonitorActivity && outputs | grep -q "external connected 1280x720+$W+0"'
+shot 5-covered
+adb shell am start -W -n com.termux.x11/.MainActivity > /dev/null
+adb shell input -d "$(id2)" tap 640 360; sleep 1
+adb shell am start --display "$(id2)" -a android.settings.SETTINGS > /dev/null; sleep 12
+check "after it was used, the user can cover it" '! top2 | grep -q MonitorActivity'
+adb shell am force-stop com.android.settings; sleep 3
+check "it is back when the other window is closed" 'top2 | grep -q MonitorActivity'
+adb logcat -d -s SecondMonitor | tail -40 > "$OUT/covered.txt"
+
 say "--- closing it by the user and bringing it back"
 adb shell am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p com.termux.x11 --es secondMonitor false > /dev/null
 wait_for 'outputs | grep -q "external disconnected"' 15

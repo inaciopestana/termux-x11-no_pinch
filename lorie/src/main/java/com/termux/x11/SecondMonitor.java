@@ -10,13 +10,17 @@ import android.content.Intent;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.Matrix;
+import android.graphics.Point;
 import android.graphics.Rect;
 import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.OutcomeReceiver;
+import android.os.PowerManager;
+import android.os.SystemClock;
 import android.util.DisplayMetrics;
 import android.util.Log;
+import android.util.SparseArray;
 import android.view.Display;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -31,6 +35,7 @@ import android.view.WindowInsetsController;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.Lifecycle;
 
 import com.termux.x11.input.InputEventSender;
 import com.termux.x11.input.InputStub;
@@ -52,6 +57,12 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
      * The next attempt is made after such a pause, or right after the main window gets focus.
      */
     private static final long[] RETRY_DELAYS_MS = { 1000, 2000, 4000, 8000, 15000, 30000 };
+    /**
+     * A display takes windows before its own desktop is ready. Samsung DeX puts its home screen above the window that is already
+     * there, or closes it. The window is opened again when that happens in the first minute, or right after it was opened.
+     */
+    private static final long SETTLING_MS = 60000, OPENING_MS = 15000;
+    private static final long[] REOPEN_DELAYS_MS = { 1500, 2500, 4000, 6000, 8000, 10000, 15000 };
     /** Window is being resized interactively, X clients should not be bothered with every step. */
     private static final long RESIZE_DELAY_MS = 250;
     /** Bigger displays are given half of their resolution, the picture is scaled by GPU. */
@@ -71,6 +82,15 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
     private int sentWidth, sentHeight;
     private int failures = 0;
     private boolean retryPending = false;
+    /** Sizes of known displays, and the time when they were connected or changed. */
+    private final SparseArray<Point> displaySizes = new SparseArray<>();
+    private final SparseArray<Long> displayTimes = new SparseArray<>();
+    private Point openedSize = new Point();
+    private long openedAt = 0;
+    private int reopened = 0;
+    /** There was input in the window, so it was seen. If it goes away now, the user wanted that. */
+    private boolean used = false;
+    private final Runnable checkWindow = this::checkWindow;
     private final Runnable windowTimeout = this::onWindowTimeout;
     private final Runnable retry = this::update;
     private final Runnable applySize = this::applySize;
@@ -79,6 +99,8 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         this.activity = activity;
         displayManager = (DisplayManager) activity.getSystemService(Context.DISPLAY_SERVICE);
         inputHandler = TouchInputHandler.forSecondMonitor(activity, new InputEventSender(activity, new ShiftedInput()));
+        for (Display d : displayManager.getDisplays())
+            displaySizes.put(d.getDisplayId(), sizeOf(d));
         displayManager.registerDisplayListener(this, MainActivity.handler);
         current = this;
     }
@@ -87,6 +109,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         displayManager.unregisterDisplayListener(this);
         close();
         MainActivity.handler.removeCallbacks(retry);
+        MainActivity.handler.removeCallbacks(checkWindow);
         inputHandler.onDestroy();
         if (current == this)
             current = null;
@@ -103,7 +126,8 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         if (!activity.prefs.secondMonitor.get() || dismissedDisplayId != id)
             dismissedDisplayId = Display.INVALID_DISPLAY; // switching the preference off and on brings it back
 
-        if (id != targetDisplayId)
+        // The monitor stays in the X screen while its window is being opened again
+        if (target == null ? targetDisplayId != Display.INVALID_DISPLAY || sentWidth != 0 : id != targetDisplayId && targetDisplayId != Display.INVALID_DISPLAY)
             close();
 
         if (target == null)
@@ -114,7 +138,10 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
 
         MainActivity.handler.removeCallbacks(retry);
         targetDisplayId = id;
-        Log.i(TAG, "attempt " + (failures + 1) + " to show second monitor at " + target);
+        used = false;
+        openedSize = sizeOf(target);
+        openedAt = SystemClock.uptimeMillis();
+        Log.i(TAG, "attempt " + (failures + 1) + ", opened again " + reopened + " times, to show second monitor at " + target);
         // Android takes a presentation only at displays made for it, and activities are preferred even there
         boolean canPresent = (target.getFlags() & Display.FLAG_PRESENTATION) != 0;
         if (failures % 2 == 1 && canPresent ? !showPresentation(target) && !startActivity(target)
@@ -127,7 +154,8 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         if (targetDisplayId == Display.INVALID_DISPLAY && failures > 0) {
             failures = 0;
             update();
-        }
+        } else
+            scheduleCheck();
     }
 
     private void onFailure() {
@@ -135,7 +163,71 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         MainActivity.handler.removeCallbacks(retry);
         if (failures < RETRY_DELAYS_MS.length)
             retryPending = MainActivity.handler.postDelayed(retry, RETRY_DELAYS_MS[failures]);
+        else
+            applySize();
         failures++;
+    }
+
+    private static Point sizeOf(Display display) {
+        DisplayMetrics metrics = new DisplayMetrics();
+        display.getRealMetrics(metrics);
+        return new Point(metrics.widthPixels, metrics.heightPixels);
+    }
+
+    /** The display was connected or changed a short time ago, its desktop can be still starting. */
+    private boolean isSettling() {
+        Long time = displayTimes.get(targetDisplayId);
+        return time != null && SystemClock.uptimeMillis() - time < SETTLING_MS;
+    }
+
+    private void scheduleCheck() {
+        if (window == null || used || reopened >= REOPEN_DELAYS_MS.length)
+            return;
+        MainActivity.handler.removeCallbacks(checkWindow);
+        MainActivity.handler.postDelayed(checkWindow, REOPEN_DELAYS_MS[reopened]);
+    }
+
+    /** Opens the window again if the desktop of the display was started above it. */
+    private void checkWindow() {
+        Display display = targetDisplayId == Display.INVALID_DISPLAY ? null : displayManager.getDisplay(targetDisplayId);
+        if (window == null || display == null || used || reopened >= REOPEN_DELAYS_MS.length)
+            return;
+
+        boolean settling = isSettling(), hidden = window.stopped, changed = settling && !openedSize.equals(sizeOf(display));
+        Log.i(TAG, "check of the window: hidden " + hidden + ", display changed " + changed + ", settling " + settling);
+        if (!changed && !(hidden && (settling || SystemClock.uptimeMillis() - openedAt < OPENING_MS)))
+            return;
+
+        // Only an application with a visible window can open another one. It is checked again when the main one gets focus.
+        PowerManager power = (PowerManager) activity.getSystemService(Context.POWER_SERVICE);
+        if (!power.isInteractive() || !activity.getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED))
+            return;
+
+        MonitorActivity w = window;
+        window = null;
+        reopen(700);
+        w.finishAndRemoveTask();
+    }
+
+    private void reopen(long delay) {
+        Log.i(TAG, "the window will be opened again");
+        reopened++;
+        targetDisplayId = Display.INVALID_DISPLAY;
+        MainActivity.handler.removeCallbacks(windowTimeout);
+        MainActivity.handler.removeCallbacks(checkWindow);
+        MainActivity.handler.removeCallbacks(retry);
+        retryPending = MainActivity.handler.postDelayed(retry, delay);
+    }
+
+    /** The window was closed by somebody else. */
+    private void onWindowDestroyed(boolean movedToBuiltIn) {
+        window = null;
+        boolean connected = displayManager.getDisplay(targetDisplayId) != null;
+        Log.i(TAG, "the window was closed, display is " + (connected ? "connected" : "gone") + (movedToBuiltIn ? ", moved to the built-in one" : "") + (used ? ", was used" : ""));
+        if (connected && (movedToBuiltIn || isSettling() && !used) && reopened < REOPEN_DELAYS_MS.length)
+            reopen(REOPEN_DELAYS_MS[reopened]);
+        else
+            onWindowClosed(connected && !movedToBuiltIn);
     }
 
     /** The X server knows nothing about monitors after reconnecting. */
@@ -181,11 +273,15 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
             }
             ActivityOptions options = ActivityOptions.makeBasic();
             options.setLaunchDisplayId(display.getDisplayId());
-            // Desktops with freeform windows ignore the request for a full screen one, but take its size
-            DisplayMetrics metrics = new DisplayMetrics();
-            display.getRealMetrics(metrics);
-            options.setLaunchBounds(new Rect(0, 0, metrics.widthPixels, metrics.heightPixels));
-            MainActivity.setLaunchFullscreen(options);
+            // Every other time it is a regular window, if the desktop of the display does not show a full screen one
+            if ((reopened + failures) % 2 == 0) {
+                // Desktops with freeform windows ignore the request for a full screen one, but take its size. For Samsung DeX it is an empty one.
+                if ("samsung".equalsIgnoreCase(Build.MANUFACTURER))
+                    options.setLaunchBounds(new Rect(0, 0, 0, 0));
+                else
+                    options.setLaunchBounds(new Rect(0, 0, openedSize.x, openedSize.y));
+                MainActivity.setLaunchFullscreen(options);
+            }
             activity.startActivity(intent, options.toBundle());
             MainActivity.handler.removeCallbacks(windowTimeout);
             MainActivity.handler.postDelayed(windowTimeout, WINDOW_TIMEOUT_MS);
@@ -230,7 +326,10 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         presentation = null;
         targetDisplayId = Display.INVALID_DISPLAY;
         MainActivity.handler.removeCallbacks(windowTimeout);
+        MainActivity.handler.removeCallbacks(checkWindow);
         MainActivity.handler.removeCallbacks(retry);
+        retryPending = false;
+        reopened = 0;
         if (w != null)
             w.finishAndRemoveTask();
         if (p != null)
@@ -291,17 +390,35 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         inputHandler.handleInputTransformChanged(sentWidth, sentHeight, m);
     }
 
+    /** Remembers the size of the display, returns true if it is a new one or the size is not the same any more. */
+    private boolean noteDisplay(int displayId) {
+        Display display = displayManager.getDisplay(displayId);
+        Point size = display == null ? null : sizeOf(display);
+        if (size == null || size.equals(displaySizes.get(displayId)))
+            return false;
+        Log.i(TAG, "display " + displayId + " is " + size.x + "x" + size.y);
+        displaySizes.put(displayId, size);
+        displayTimes.put(displayId, SystemClock.uptimeMillis());
+        return true;
+    }
+
     @Override public void onDisplayAdded(int displayId) {
+        noteDisplay(displayId);
         update();
     }
 
     @Override public void onDisplayRemoved(int displayId) {
+        Log.i(TAG, "display " + displayId + " is gone");
+        displaySizes.remove(displayId);
+        displayTimes.remove(displayId);
         if (displayId == dismissedDisplayId)
             dismissedDisplayId = Display.INVALID_DISPLAY;
         update();
     }
 
     @Override public void onDisplayChanged(int displayId) {
+        if (displayId != Display.DEFAULT_DISPLAY && noteDisplay(displayId) && displayId == targetDisplayId)
+            scheduleCheck();
         // Samsung DeX turns displays on some time after they were added. This is reported very often, so attempts are limited.
         if (displayId != Display.DEFAULT_DISPLAY && targetDisplayId == Display.INVALID_DISPLAY && !retryPending && failures < RETRY_DELAYS_MS.length)
             update();
@@ -365,6 +482,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
 
         private boolean handle(MotionEvent e) {
             LorieView.markUserActivity();
+            owner.used = true;
             return owner.inputHandler.handleTouchEvent(this, this, e);
         }
 
@@ -420,6 +538,7 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
     public static class MonitorActivity extends Activity {
         private SecondMonitor owner;
         private int fullscreenAttempts = 0;
+        private boolean stopped = false;
 
         @Override
         protected void onCreate(Bundle savedInstanceState) {
@@ -438,6 +557,27 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
             MonitorView view = new MonitorView(this, owner);
             setContentView(view);
             setUpWindow(getWindow(), view);
+        }
+
+        private void setStopped(boolean value) {
+            stopped = value;
+            if (owner == null || owner.window != this)
+                return;
+            Log.i(TAG, "the window is " + (value ? "hidden" : "shown") + (isInMultiWindowMode() ? ", not in full screen" : ""));
+            if (!isFinishing())
+                owner.scheduleCheck(); // also when it is shown: the display could change since the window was requested
+        }
+
+        @Override
+        protected void onStart() {
+            super.onStart();
+            setStopped(false);
+        }
+
+        @Override
+        protected void onStop() {
+            super.onStop();
+            setStopped(true);
         }
 
         @Override
@@ -493,9 +633,10 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         protected void onDestroy() {
             super.onDestroy();
             if (owner != null && owner.window == this) {
-                owner.window = null;
-                boolean unplugged = owner.displayManager.getDisplay(owner.targetDisplayId) == null || isAtBuiltInDisplay(this);
-                owner.onWindowClosed(!unplugged);
+                if (isChangingConfigurations())
+                    owner.window = null; // The next one is being created now
+                else
+                    owner.onWindowDestroyed(isAtBuiltInDisplay(this));
             }
         }
     }

@@ -78,6 +78,19 @@ adb shell input mouse swipe 1900 1200 2000 1300 600; sleep 1
 move "mouse at the main one" "2000 1300"
 sleep 2
 
+say "--- slide show and presenter view"
+xfwm4 --version 2>/dev/null | head -1 | tee -a "$R"
+{ xdpyinfo -ext XINERAMA | sed -n '/XINERAMA/,$p'; xrandr --listmonitors; } > "$OUT/xinerama.txt" 2>&1
+x86_64-w64-mingw32-gcc -O1 -o /tmp/slideshow.exe "$HERE/slideshow.c" -lgdi32 -luser32
+for s in 1 0; do
+  timeout 60 wine /tmp/slideshow.exe $s 12 > "$OUT/slideshow-$s.txt" 2>&1 &
+  wait_for 'grep -q "^presenter:" "$OUT/slideshow-$s.txt"' 40; sleep 1
+  xwininfo -root -tree > "$OUT/slideshow-$s.tree.txt"
+  for w in $(grep -E '"(slide|presenter)"' "$OUT/slideshow-$s.tree.txt" | awk '{print $1}'); do echo "== $w"; xwininfo -id "$w" | grep -E "xwininfo|Absolute|Width|Height"; xprop -id "$w" _NET_WM_STATE _NET_WM_FULLSCREEN_MONITORS WM_NORMAL_HINTS; done > "$OUT/slideshow-$s.windows.txt" 2>&1
+  shot "slideshow-$s"
+  wait %+ 2>/dev/null; sleep 3
+done
+
 say "--- unplugging"
 adb shell settings put global overlay_display_devices '""'
 adb shell settings delete global overlay_display_devices

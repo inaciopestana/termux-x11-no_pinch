@@ -1,0 +1,1 @@
+source: inaciopestana/termux-x11-no_pinch@cee45fc1ebfc1511ff2074ec2eee72f59a4cf734 (no-touchpad-pinch-defaults), run 53043788449

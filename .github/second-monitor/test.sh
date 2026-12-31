@@ -49,6 +49,10 @@ export WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml="
 timeout 240 wine wineboot -i > /dev/null 2>&1
 shot 1-single
 
+# the sizes below are the ones of the displays; the scale has a part of its own
+setting() { adb shell am broadcast -a com.termux.x11.CHANGE_PREFERENCE -p com.termux.x11 --es "$1" "$2" > /dev/null; }
+setting externalScale 100
+
 say "--- plugging 1920x1080"
 timeout 200 wine /tmp/monitors.exe > "$OUT/wine.txt" 2>&1 &
 wait_for 'grep -q ^start "$OUT/wine.txt"' 60
@@ -156,6 +160,32 @@ check "unplugged when the application is gone" 'outputs | grep -q "external disc
 adb shell am start -W -n com.termux.x11/.MainActivity > /dev/null
 wait_for 'outputs | grep -q "external connected"' 25
 check "plugged after restart" 'outputs | grep -q "external connected"'
+
+say "--- external displays drawn smaller"
+setting externalScale 150
+wait_for 'outputs | grep -q "external connected 1920x1080"' 15
+check "at 150% the display of 1280x720 is a monitor of 1920x1080" 'outputs | grep -q "external connected 1920x1080+$W+0"'
+check "the main monitor is the same" 'outputs | grep -qE "^builtin connected[a-z ]* ${W}x$H\+0\+0"'
+sleep 3; adb shell input -d "$(id2)" tap 640 360; sleep 1
+move "touch at the middle of the display is at the middle of the monitor" "$((W + 960)) 540"
+adb shell input mouse -d "$(id2)" swipe 100 100 1200 600 600; sleep 1
+move "and the mouse is where it points" "$((W + 1800)) 900"
+shot 8-smaller
+adb shell am force-stop com.termux.x11; sleep 3
+adb shell am start -W --display "$(id2)" -n com.termux.x11/.MainActivity > /dev/null
+wait_for 'outputs | grep -q "^external connected"' 25; sleep 5
+outputs > "$OUT/xrandr-8-only-external.txt"; shot 8-only-external
+E=$(outputs | sed -n 's/^external connected[a-z ]* \([0-9]*x[0-9]*\)+0+0.*/\1/p'); say "only at the external display: $E"
+check "the whole desktop at the external display is drawn smaller too" '[ "${E%x*}" = 1920 ] && [ "${E#*x}" -gt 900 ] && [ "${E#*x}" -le 1080 ]'
+check "and there is no other monitor" '! outputs | grep -q "^builtin connected" && [ "$(outputs | grep -c " connected")" = 1 ]'
+adb shell input -d "$(id2)" tap 640 300; sleep 1
+P=$(at); check "touch there: pointer is at $P" '[ "${P% *}" -ge 950 ] && [ "${P% *}" -le 970 ] && [ "${P#* }" -ge 370 ] && [ "${P#* }" -le 460 ]'
+setting externalScale 100; sleep 4
+check "at 100% it has the size of the display" 'outputs | grep -qE "^external connected[a-z ]* 1280x"'
+adb shell am force-stop com.termux.x11; sleep 2
+adb shell am start -W --display 0 -n com.termux.x11/.MainActivity > /dev/null
+wait_for 'outputs | grep -q "external connected 1280x720+$W+0"' 30
+check "back at the built-in display, with the second monitor" 'outputs | grep -qE "^builtin connected[a-z ]* ${W}x$H\+0\+0" && outputs | grep -q "external connected 1280x720+$W+0"'
 
 say "--- X server reset"
 pkill xterm; pkill xfce4-session; pkill -x xfwm4; pkill xfce4-panel; pkill xfdesktop; pkill xfsettingsd; pkill -f xfce4; sleep 3

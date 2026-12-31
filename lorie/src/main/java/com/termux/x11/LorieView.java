@@ -367,6 +367,19 @@ public class LorieView extends SurfaceView implements InputStub {
         }
     }
 
+    /** The biggest screen that is made of an external display which is given more pixels than it has. */
+    private static final int MAX_EXTERNAL_PIXELS = 3840 * 2160;
+
+    /**
+     * X11 has one scale (DPI) for all the monitors, and it is chosen for the small and dense built-in display. Things of that size are too big
+     * at external ones. So an external display is given more pixels, and the picture is drawn smaller by GPU: with a scale of 150% and
+     * 1.5 times the pixels everything there looks like 100%, while the built-in display is not changed and no X client has to know.
+     */
+    static float externalFactor(Prefs prefs, int width, int height) {
+        double limit = Math.sqrt(MAX_EXTERNAL_PIXELS / Math.max(1., (double) width * height));
+        return (float) Math.max(1, Math.min(prefs.externalScale.get() / 100., limit));
+    }
+
     void getDimensionsFromSettings(int width, int height) {
         Prefs prefs = activity.prefs;
         int w = width;
@@ -397,6 +410,14 @@ public class LorieView extends SurfaceView implements InputStub {
                 }
                 break;
             }
+        }
+
+        // "exact" and "custom" are sizes the user wants to have
+        String mode = prefs.displayResolutionMode.get();
+        if (getDisplay() != null && getDisplay().getDisplayId() != Display.DEFAULT_DISPLAY && ("native".equals(mode) || "scaled".equals(mode))) {
+            float factor = externalFactor(prefs, w, h);
+            w = Math.round(w * factor);
+            h = Math.round(h * factor);
         }
 
         if (prefs.adjustResolution.get() && ((width < height && w > h) || (width > height && w < h)))

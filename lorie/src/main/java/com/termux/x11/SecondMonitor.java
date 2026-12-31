@@ -133,6 +133,9 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         if (target == null)
             failures = 0;
 
+        if (target != null && id == targetDisplayId && view != null && sentWidth != 0)
+            applySize(); // the scale could be changed in the preferences
+
         if (target == null || id == targetDisplayId || id == dismissedDisplayId)
             return;
 
@@ -367,6 +370,11 @@ public class SecondMonitor implements DisplayManager.DisplayListener {
         if (width * height > MAX_PIXELS) {
             width /= 2;
             height /= 2;
+        }
+        if (shown) {
+            float factor = LorieView.externalFactor(activity.prefs, width, height);
+            width = Math.round(width * factor);
+            height = Math.round(height * factor);
         }
         if (width != 1366 || height != 768)
             width -= width % 8; // Horizontal granularity of X server modes

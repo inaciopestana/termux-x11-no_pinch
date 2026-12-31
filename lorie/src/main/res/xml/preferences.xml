@@ -18,6 +18,7 @@
         <SwitchPreferenceCompat app:key="adjustResolution" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="displayStretch" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="secondMonitor" app:defaultValue="true" />
+        <SeekBarPreference app:key="externalScale" app:defaultValue="150" app:min="100" android:max="300" app:seekBarIncrement="5" app:showSeekBarValue="true" />
         <SwitchPreferenceCompat app:key="Reseed" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="PIP" app:defaultValue="false" />
         <SwitchPreferenceCompat app:key="fullscreen" app:defaultValue="true" />

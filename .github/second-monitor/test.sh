@@ -189,6 +189,12 @@ adb shell am start -W --display 0 -n com.termux.x11/.MainActivity > /dev/null
 wait_for 'outputs | grep -q "external connected 1280x720+$W+0"' 30
 check "back at the built-in display, with the second monitor" 'outputs | grep -qE "^builtin connected[a-z ]* ${W}x$H\+0\+0" && outputs | grep -q "external connected 1280x720+$W+0"'
 
+say "--- a mode that comes and goes, which makes Wine look at the monitors again"
+A=$(outputs | grep connected)
+xrandr --newmode tab-chroot 1 8 8 8 8 8 8 8 8; xrandr --addmode external tab-chroot; B=$(outputs | grep -c tab-chroot); xrandr --delmode external tab-chroot; xrandr --rmmode tab-chroot; sleep 2
+say "$(outputs | grep connected)"
+check "the monitors stay as they were" '[ "$B" -ge 1 ] && [ "$A" = "$(outputs | grep connected)" ] && ! outputs | grep -q tab-chroot'
+
 say "--- X server reset"
 pkill xterm; pkill xfce4-session; pkill -x xfwm4; pkill xfce4-panel; pkill xfdesktop; pkill xfsettingsd; pkill -f xfce4; sleep 3
 outputs > /dev/null; sleep 1; outputs > "$OUT/xrandr-4-reset.txt"

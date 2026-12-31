@@ -40,7 +40,6 @@ import androidx.annotation.NonNull;
 import androidx.core.math.MathUtils;
 
 import com.termux.x11.input.InputStub;
-import com.termux.x11.utils.SamsungDexUtils;
 
 import java.util.Set;
 import java.util.regex.PatternSyntaxException;

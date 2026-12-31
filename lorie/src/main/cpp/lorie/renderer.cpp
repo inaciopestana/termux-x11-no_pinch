@@ -146,6 +146,44 @@ static const char vertexShaderSrc[] =
 static const char fragmentShaderSrc[] = FRAGMENT_SHADER();
 static const char fragmentShaderBgraSrc[] = FRAGMENT_SHADER(".bgra");
 
+/*
+ * Draws a picture smaller. GL_LINEAR looks at 2x2 pixels of the picture for each pixel of the display, which is not enough here: when 3 pixels become 2
+ * a line of one pixel is dark or pale depending on where it is, and letters come out grey and uneven. This is a cubic filter as wide as the reduction asks
+ * for, with a somewhat stronger negative part than usual (Catmull-Rom has 0.5 in place of 1.25) which gives letters the contrast they lost.
+ * TAPS is defined before it, it depends on the reduction.
+ */
+#define REDUCING_SHADER(texture) \
+    "precision highp float;\n" \
+    "varying vec2 outTexCoords;\n" \
+    "uniform sampler2D texture;\n" \
+    "uniform vec2 size;\n"      /* of the texture, in pixels */ \
+    "uniform vec2 reduction;\n" /* pixels of the picture for each pixel of the display */ \
+    "uniform vec4 bounds;\n"    /* first and last pixels of the picture, the texture can contain another one beside it */ \
+    "float weight(float x) {\n" \
+    "   x = abs(x);\n" \
+    "   if (x < 1.0) return (0.75 * x - 1.75) * x * x + 1.0;\n" \
+    "   if (x < 2.0) return ((-1.25 * x + 6.25) * x - 10.0) * x + 5.0;\n" \
+    "   return 0.0;\n" \
+    "}\n" \
+    "void main(void) {\n" \
+    "   vec2 center = outTexCoords * size - 0.5;\n" \
+    "   vec2 first = floor(center) - float(TAPS / 2 - 1);\n" \
+    "   vec4 sum = vec4(0.0);\n" \
+    "   float total = 0.0;\n" \
+    "   for (int j = 0; j < TAPS; j++) {\n" \
+    "       float y = first.y + float(j), wy = weight((y - center.y) / reduction.y);\n" \
+    "       for (int i = 0; i < TAPS; i++) {\n" \
+    "           float x = first.x + float(i), w = wy * weight((x - center.x) / reduction.x);\n" \
+    "           sum += w * texture2D(texture, (clamp(vec2(x, y), bounds.xy, bounds.zw) + 0.5) / size);\n" \
+    "           total += w;\n" \
+    "       }\n" \
+    "   }\n" \
+    "   gl_FragColor = (sum / total)" texture ";\n" \
+    "}\n"
+
+static const char reducingShaderSrc[] = REDUCING_SHADER();
+static const char reducingShaderBgraSrc[] = REDUCING_SHADER(".bgra");
+
 void Renderer::bindTexture(GLuint id) const {
     glBindTexture(GL_TEXTURE_2D, id);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filtering);
@@ -874,8 +912,6 @@ void Renderer::uploadCursor() {
 
 // Draws a part of the root window belonging to the second monitor to the window at the external display.
 void Renderer::redrawSecondLocked(LorieBuffer* buffer, const struct lorie_monitor_area* area, float cursorX, float cursorY) {
-    const LorieBuffer_Desc *desc = LorieBuffer_description(buffer);
-    float xfactor = desc->type == LORIEBUFFER_FD ? (float) desc->width / (float) desc->stride : 1.f;
     int surfaceW = ANativeWindow_getWidth(secondWin), surfaceH = ANativeWindow_getHeight(secondWin);
     float scale = fminf((float) surfaceW / (float) area->width, (float) surfaceH / (float) area->height);
     int w = (int) lroundf((float) area->width * scale), h = (int) lroundf((float) area->height * scale);
@@ -901,11 +937,7 @@ void Renderer::redrawSecondLocked(LorieBuffer* buffer, const struct lorie_monito
         syncRootForGpu(buffer);
 
     LorieBuffer_bindTexture(buffer);
-    drawRegion(0, -1.f, -1.f, 1.f, 1.f,
-               (float) area->x / (float) desc->width * xfactor, (float) area->y / (float) desc->height,
-               (float) (area->x + area->width) / (float) desc->width * xfactor,
-               (float) (area->y + area->height) / (float) desc->height,
-               LorieBuffer_isRgba(buffer));
+    drawPicture(buffer, (float) area->x, (float) area->y, (float) area->width, (float) area->height, area, (float) w, (float) h);
     fence = eglCreateSyncKHR(egl_display, EGL_SYNC_FENCE_KHR, nullptr);
     glFlush();
     drawCursor((float) area->width, (float) area->height, (float) area->x, (float) area->y, cursorX, cursorY);
@@ -921,7 +953,6 @@ void Renderer::redrawSecondLocked(LorieBuffer* buffer, const struct lorie_monito
 }
 
 void Renderer::redrawLocked(bool* waitingForBuffers) {
-    float xfactor = 1.f;
     const LorieBuffer_Desc *desc = nullptr;
     EGLSync fence;
 
@@ -1099,13 +1130,7 @@ void Renderer::redrawLocked(bool* waitingForBuffers) {
     state->drawRequested = FALSE;
 
     LorieBuffer_bindTexture(buffer);
-    if (desc->type == LORIEBUFFER_FD)
-        xfactor = (float) desc->width/(float) desc->stride;
-    drawRegion(0, -1.f, -1.f, 1.f, 1.f,
-               sourceLeft / (float) desc->width * xfactor, sourceTop / (float) desc->height,
-               (sourceLeft + sourceWidth) / (float) desc->width * xfactor,
-               (sourceTop + sourceHeight) / (float) desc->height,
-               LorieBuffer_isRgba(buffer));
+    drawPicture(buffer, sourceLeft, sourceTop, sourceWidth, sourceHeight, &area, (float) renderViewportW, (float) renderViewportH);
     fence = eglCreateSyncKHR(egl_display, EGL_SYNC_FENCE_KHR, nullptr);
     glFlush();
 
@@ -1256,6 +1281,8 @@ void Renderer::threadLoop() {
 
     glDeleteProgram(g_texture_program);
     glDeleteProgram(g_texture_program_bgra);
+    for (auto& p: reducing)
+        glDeleteProgram(p.program);
     glDeleteTextures(1, &cursor.id);
     eglMakeCurrent(egl_display, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
     if (secondSfc != EGL_NO_SURFACE)
@@ -1349,6 +1376,69 @@ void Renderer::drawRegion(GLuint id, float x0, float y0, float x1, float y1, flo
     glVertexAttribPointer(c, 2, GL_FLOAT, GL_FALSE, 16, &coords[2]);
     glEnableVertexAttribArray(p);
     glEnableVertexAttribArray(c);
+    glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); checkGlError();
+}
+
+// The program which reduces the picture, compiled again when another number of pixels has to be read
+bool Renderer::prepareReducing(int taps) {
+    if (taps == reducingTaps)
+        return reducing[0].program && reducing[1].program;
+
+    for (int i = 0; i < 2; i++) {
+        char source[sizeof(reducingShaderBgraSrc) + 32];
+        auto& p = reducing[i];
+        if (p.program)
+            glDeleteProgram(p.program);
+        snprintf(source, sizeof(source), "#define TAPS %d\n%s", taps, i ? reducingShaderBgraSrc : reducingShaderSrc);
+        p.program = createProgram(vertexShaderSrc, source);
+        if (p.program) {
+            p.position = glGetAttribLocation(p.program, "position");
+            p.texCoords = glGetAttribLocation(p.program, "texCoords");
+            p.size = glGetUniformLocation(p.program, "size");
+            p.reduction = glGetUniformLocation(p.program, "reduction");
+            p.bounds = glGetUniformLocation(p.program, "bounds");
+        }
+    }
+    reducingTaps = taps;
+    log("renderer: the picture is reduced reading %dx%d pixels%s", taps, taps, reducing[0].program && reducing[1].program ? "" : ": FAILED");
+    return reducing[0].program && reducing[1].program;
+}
+
+// Draws a part of the root window to the current viewport, which has the given size. The texture of the buffer is already bound.
+void Renderer::drawPicture(LorieBuffer* buffer, float left, float top, float width, float height, const struct lorie_monitor_area* area, float targetW, float targetH) {
+    const LorieBuffer_Desc *desc = LorieBuffer_description(buffer);
+    const float textureW = desc->type == LORIEBUFFER_FD ? (float) desc->stride : (float) desc->width, textureH = (float) desc->height;
+    const float u0 = left / textureW, v0 = top / textureH, u1 = (left + width) / textureW, v1 = (top + height) / textureH;
+    const bool rgba = LorieBuffer_isRgba(buffer);
+    const float reductionX = fmaxf(1.f, width / targetW), reductionY = fmaxf(1.f, height / targetH), reductionMax = fmaxf(reductionX, reductionY);
+
+    // The picture can be some pixels wider or narrower than the window because of the mode granularity, that is not a reduction.
+    // GL_NEAREST is a choice of the user.
+    if (filtering != GL_LINEAR || reductionMax < 1.05f || !prepareReducing(2 * (int) ceilf(2.f * fminf(reductionMax, 3.f) - 0.02f))) {
+        drawRegion(0, -1.f, -1.f, 1.f, 1.f, u0, v0, u1, v1, rgba);
+        return;
+    }
+
+    const float coords[16] = {
+        -1.f, 1.f, u0, v0,
+        1.f, 1.f, u1, v0,
+        -1.f, -1.f, u0, v1,
+        1.f, -1.f, u1, v1,
+    };
+    const auto& p = reducing[rgba ? 1 : 0];
+
+    glActiveTexture(GL_TEXTURE0);
+    glUseProgram(p.program);
+    // Exactly one pixel is read each time
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glUniform2f(p.size, textureW, textureH);
+    glUniform2f(p.reduction, fminf(reductionX, 3.f), fminf(reductionY, 3.f));
+    glUniform4f(p.bounds, (float) area->x, (float) area->y, (float) (area->x + area->width - 1), (float) (area->y + area->height - 1));
+    glVertexAttribPointer(p.position, 2, GL_FLOAT, GL_FALSE, 16, coords);
+    glVertexAttribPointer(p.texCoords, 2, GL_FLOAT, GL_FALSE, 16, &coords[2]);
+    glEnableVertexAttribArray(p.position);
+    glEnableVertexAttribArray(p.texCoords);
     glDrawArrays(GL_TRIANGLE_STRIP, 0, 4); checkGlError();
 }
 

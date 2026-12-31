@@ -171,6 +171,8 @@ move "touch at the middle of the display is at the middle of the monitor" "$((W 
 adb shell input mouse -d "$(id2)" swipe 100 100 1200 600 600; sleep 1
 move "and the mouse is where it points" "$((W + 1800)) 900"
 shot 8-smaller
+LOGS=$(adb logcat -d | grep -a "the picture is reduced" | tail -3); say "$LOGS"
+check "the picture is reduced with the sharp filter" 'echo "$LOGS" | grep -q "reading 6x6 pixels" && ! echo "$LOGS" | grep -q FAILED'
 adb shell am force-stop com.termux.x11; sleep 3
 adb shell am start -W --display "$(id2)" -n com.termux.x11/.MainActivity > /dev/null
 wait_for 'outputs | grep -q "^builtin connected[a-z ]* 1920x"' 25; sleep 5

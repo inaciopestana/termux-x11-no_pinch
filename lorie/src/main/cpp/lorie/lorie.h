@@ -319,6 +319,8 @@ struct Renderer {
 
     GLuint g_texture_program = 0, gv_pos = 0, gv_coords = 0;
     GLuint g_texture_program_bgra = 0, gv_pos_bgra = 0, gv_coords_bgra = 0;
+    struct { GLuint program = 0; GLint position = 0, texCoords = 0, size = 0, reduction = 0, bounds = 0; } reducing[2]; // RGBA and BGRA
+    int reducingTaps = 0;
 
     EGLint configAttribs[13] = {
         EGL_SURFACE_TYPE, EGL_WINDOW_BIT,
@@ -365,6 +367,8 @@ struct Renderer {
     void threadLoop();
     void bindTexture(GLuint id) const;
     void reportViewport(int dstX, int dstY, int dstW, int dstH, float left, float top, float width, float height);
+    bool prepareReducing(int taps);
+    void drawPicture(LorieBuffer* buffer, float left, float top, float width, float height, const struct lorie_monitor_area* area, float targetW, float targetH);
     void drawRegion(GLuint id, float x0, float y0, float x1, float y1, float u0, float v0, float u1, float v1, uint8_t flip);
     void drawCursor(float displayWidth, float displayHeight, float sourceLeft, float sourceTop, float cursorX, float cursorY);
 };

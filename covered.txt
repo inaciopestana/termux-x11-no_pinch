@@ -1,0 +1,40 @@
+12-31 21:55:36.592  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:55:38.907  3034  3034 I SecondMonitor: display 2 is 1920x1080
+12-31 21:55:38.909  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:55:38.909  3034  3034 D SecondMonitor: display 2 "Overlay #1" flags 0x88 state 2
+12-31 21:55:38.911  3034  3034 I SecondMonitor: attempt 1, opened again 0 times, to show second monitor at Display id 2: DisplayInfo{"Overlay #1", displayId 2, displayGroupId 0, FLAG_PRESENTATION, FLAG_TRUSTED, real 1920 x 1080, largest app 1920 x 1080, smallest app 1920 x 1080, appVsyncOff 0, presDeadline 33333332, mode 2, renderFrameRate 60.000004, defaultMode 2, userPreferredModeId -1, supportedModes [{id=2, width=1920, height=1080, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], appsSupportedModes [{id=2, width=1920, height=1080, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN}, DisplayMetrics{density=1.0, width=1920, height=1080, scaledDensity=1.0, xdpi=160.0, ydpi=160.0}, isValid=true
+12-31 21:55:39.549  3034  3034 I SecondMonitor: the window is shown
+12-31 21:55:40.140  3034  3034 I SecondMonitor: second monitor is 1920x1080
+12-31 21:55:41.071  3034  3034 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 21:56:42.039  3034  3034 I SecondMonitor: display 2 is gone
+12-31 21:56:42.040  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:56:42.049  3034  3034 I SecondMonitor: second monitor is 0x0
+12-31 21:56:51.620  3034  3034 I SecondMonitor: display 3 is 1280x720
+12-31 21:56:51.621  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:56:51.621  3034  3034 D SecondMonitor: display 3 "Overlay #1" flags 0x88 state 2
+12-31 21:56:51.621  3034  3034 I SecondMonitor: attempt 1, opened again 0 times, to show second monitor at Display id 3: DisplayInfo{"Overlay #1", displayId 3, displayGroupId 0, FLAG_PRESENTATION, FLAG_TRUSTED, real 1280 x 720, largest app 1280 x 720, smallest app 1280 x 720, appVsyncOff 0, presDeadline 33333332, mode 3, renderFrameRate 60.000004, defaultMode 3, userPreferredModeId -1, supportedModes [{id=3, width=1280, height=720, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], appsSupportedModes [{id=3, width=1280, height=720, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN}, DisplayMetrics{density=1.0, width=1280, height=720, scaledDensity=1.0, xdpi=160.0, ydpi=160.0}, isValid=true
+12-31 21:56:51.749  3034  3034 I SecondMonitor: the window is shown
+12-31 21:56:52.203  3034  3034 I SecondMonitor: second monitor is 1280x720
+12-31 21:56:53.253  3034  3034 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 21:56:58.418  3034  3034 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 21:57:07.537  3034  3034 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 21:57:11.068  3034  3034 I SecondMonitor: display 3 is gone
+12-31 21:57:11.068  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:57:11.203  3034  3034 I SecondMonitor: second monitor is 0x0
+12-31 21:57:14.557  3034  3034 I SecondMonitor: display 4 is 1280x720
+12-31 21:57:14.573  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:57:14.573  3034  3034 D SecondMonitor: display 4 "Overlay #1" flags 0x88 state 2
+12-31 21:57:14.573  3034  3034 I SecondMonitor: attempt 1, opened again 0 times, to show second monitor at Display id 4: DisplayInfo{"Overlay #1", displayId 4, displayGroupId 0, FLAG_PRESENTATION, FLAG_TRUSTED, real 1280 x 720, largest app 1280 x 720, smallest app 1280 x 720, appVsyncOff 0, presDeadline 33333332, mode 4, renderFrameRate 60.000004, defaultMode 4, userPreferredModeId -1, supportedModes [{id=4, width=1280, height=720, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], appsSupportedModes [{id=4, width=1280, height=720, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN}, DisplayMetrics{density=1.0, width=1280, height=720, scaledDensity=1.0, xdpi=160.0, ydpi=160.0}, isValid=true
+12-31 21:57:14.840  3034  3034 I SecondMonitor: the window is shown
+12-31 21:57:15.260  3034  3034 I SecondMonitor: second monitor is 1280x720
+12-31 21:57:16.340  3034  3034 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 21:57:17.633  3034  3034 I SecondMonitor: the window is hidden
+12-31 21:57:19.135  3034  3034 I SecondMonitor: check of the window: hidden true, display changed false, settling true
+12-31 21:57:19.136  3034  3034 I SecondMonitor: the window will be opened again
+12-31 21:57:19.836  3034  3034 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 21:57:19.836  3034  3034 D SecondMonitor: display 4 "Overlay #1" flags 0x88 state 2
+12-31 21:57:19.837  3034  3034 I SecondMonitor: attempt 1, opened again 1 times, to show second monitor at Display id 4: DisplayInfo{"Overlay #1", displayId 4, displayGroupId 0, FLAG_PRESENTATION, FLAG_TRUSTED, real 1280 x 720, largest app 1280 x 1280, smallest app 720 x 720, appVsyncOff 0, presDeadline 33333332, mode 4, renderFrameRate 60.000004, defaultMode 4, userPreferredModeId -1, supportedModes [{id=4, width=1280, height=720, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], appsSupportedModes [{id=4, width=1280, height=720, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN}, DisplayMetrics{density=1.0, width=1280, height=720, scaledDensity=1.0, xdpi=160.0, ydpi=160.0}, isValid=true
+12-31 21:57:20.587  3034  3034 I SecondMonitor: the window is shown
+12-31 21:57:23.103  3034  3034 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 21:57:30.030  3034  3034 I SecondMonitor: the window is hidden
+12-31 21:57:42.084  3034  3034 I SecondMonitor: the window is shown

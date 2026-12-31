@@ -1,0 +1,4 @@
+Screen 0: minimum 1 x 1, current 1920 x 1080, maximum 32767 x 32767
+builtin connected 1920x1080+0+0 0mm x 0mm
+   1920x1080     59.96* 
+external disconnected

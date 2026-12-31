@@ -1,0 +1,8 @@
+Wine cannot find the FreeType font library.  To enable Wine to
+use TrueType fonts please install a version of FreeType greater than
+or equal to 2.0.5.
+http://www.freetype.org
+presenter before: 0,0 2560x1600 style 86030000
+presenter shown: 0,0 2560x1600 style 97030000
+slide: 2560,0 1920x1080 style 96000000
+presenter: 0,0 2560x1600 style 97030000

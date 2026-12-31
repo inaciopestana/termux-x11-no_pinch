@@ -1,0 +1,19 @@
+2 XSELINUXs still allocated at reset
+SCREEN: 0 objects of 304 bytes = 0 total bytes 0 private allocs
+DEVICE: 0 objects of 32 bytes = 0 total bytes 0 private allocs
+CLIENT: 0 objects of 136 bytes = 0 total bytes 0 private allocs
+WINDOW: 0 objects of 48 bytes = 0 total bytes 0 private allocs
+PIXMAP: 1 objects of 16 bytes = 16 total bytes 0 private allocs
+GC: 0 objects of 16 bytes = 0 total bytes 0 private allocs
+CURSOR: 0 objects of 8 bytes = 0 total bytes 0 private allocs
+SYNC_FENCE: 0 objects of 16 bytes = 0 total bytes 0 private allocs
+TOTAL: 1 objects, 16 bytes, 0 allocs
+1 PIXMAPs still allocated at reset
+PIXMAP: 1 objects of 16 bytes = 16 total bytes 0 private allocs
+GC: 0 objects of 16 bytes = 0 total bytes 0 private allocs
+CURSOR: 0 objects of 8 bytes = 0 total bytes 0 private allocs
+SYNC_FENCE: 0 objects of 16 bytes = 0 total bytes 0 private allocs
+TOTAL: 1 objects, 16 bytes, 0 allocs
+1 PICTUREs still allocated at reset
+SYNC_FENCE: 0 objects of 16 bytes = 0 total bytes 0 private allocs
+TOTAL: 0 objects, 0 bytes, 0 allocs

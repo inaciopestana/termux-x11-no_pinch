@@ -1,0 +1,53 @@
+12-31 22:20:59.970  5103  5103 I SecondMonitor: display 6 is 1920x1080
+12-31 22:20:59.972  5103  5103 D SecondMonitor: display 0 "Built-in Screen" flags 0x4083 state 2
+12-31 22:20:59.972  5103  5103 D SecondMonitor: display 6 "Overlay #1" flags 0x88 state 2
+12-31 22:20:59.973  5103  5103 I SecondMonitor: attempt 1, opened again 0 times, to show second monitor at Display id 6: DisplayInfo{"Overlay #1", displayId 6, displayGroupId 0, FLAG_PRESENTATION, FLAG_TRUSTED, real 1920 x 1080, largest app 1920 x 1920, smallest app 1080 x 1080, appVsyncOff 0, presDeadline 33333332, mode 6, renderFrameRate 60.000004, defaultMode 6, userPreferredModeId -1, supportedModes [{id=6, width=1920, height=1080, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], appsSupportedModes [{id=6, width=1920, height=1080, fps=60.000004, vsync=60.000004, synthetic=false, alternativeRefreshRates=[], supportedHdrTypes=[]}], hdrCapabilities null, userDisabledHdrTypes [], minimalPostProcessingSupported false, rotation 0, state ON, committedState UNKNOWN}, DisplayMetrics{density=1.0, width=1920, height=1080, scaledDensity=1.0, xdpi=160.0, ydpi=160.0}, isValid=true
+12-31 22:20:59.995  2854  2868 E gles-renderer: Xlorie: Initialized EGL version 1.4
+12-31 22:21:00.033  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:00.053   553  1027 I ActivityTaskManager: START u0 {flg=0x10018000 cmp=com.termux.x11/.SecondMonitor$MonitorActivity} with LAUNCH_SINGLE_TASK from uid 10209 (BAL_ALLOW_VISIBLE_WINDOW) result code=0
+12-31 22:21:00.216  1185  1185 I TopTaskTracker: onTaskMovedToFront: (moved taskInfo to front) taskId=25, baseIntent=Intent { flg=0x10818000 cmp=com.termux.x11/.SecondMonitor$MonitorActivity }
+12-31 22:21:00.237  5103  5103 I SecondMonitor: the window is shown
+12-31 22:21:00.270   553  1206 D CoreBackPreview: Window{50e844b u0 com.termux.x11/com.termux.x11.SecondMonitor$MonitorActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d33271f, mPriority=0, mIsAnimationCallback=false}
+12-31 22:21:00.346   553   580 V WindowManager:         {WCT{RemoteToken{3ed163b Task{20a5bc8 #25 type=standard A=10209:.SecondMonitor}}} m=OPEN f=NO_ANIMATION|MOVE_TO_TOP p=WCT{RemoteToken{55aa158 DefaultTaskDisplayArea@32152728}} leash=Surface(name=Task=25)/@0x25ed42f sb=Rect(0, 0 - 1920, 1080) eb=Rect(0, 0 - 1920, 1080) d=6 taskParent=-1},
+12-31 22:21:00.455  5103  5124 D gles-renderer: Xlorie: second monitor surface applied: 0x707e8b5bed30
+12-31 22:21:00.664  5103  5103 I SecondMonitor: second monitor is 1920x1080
+12-31 22:21:00.693   553   580 I ActivityTaskManager: Displayed com.termux.x11/.SecondMonitor$MonitorActivity for user 0: +613ms
+12-31 22:21:00.980  2854  2868 D gles-renderer: Xlorie: second process lock of a write-locked AHardwareBuffer: child verdict 0, data not coherent in both processes, preload /data/app/~~_irdouJGrZ1kjAQ0LGtzAQ==/com.termux.x11-0v8DFrDJUfbrSmqn-fEvSw==/base.apk!/lib/x86_64/libXlorie.so
+12-31 22:21:01.153  2854  2868 I LorieNative: Sent shared buffer width 2560 stride 2560 height 1600 format 2 type 3 id 21429
+12-31 22:21:01.155  5103  5103 I LorieNative: Received shared buffer width 2560 stride 2560 height 1600 format 2 type 3 id 21429
+12-31 22:21:01.639  2854  2868 D LorieNative: Requested stylus: 1, current loriePen 0x0, current lorieEraser 0x0
+12-31 22:21:01.710  5103  5124 D gles-renderer: Buffer 21428 not found
+12-31 22:21:01.737  5103  5103 I SecondMonitor: check of the window: hidden false, display changed false, settling true
+12-31 22:21:01.853  2854  2868 E tx11-request: window changed: 1920 1080 external
+12-31 22:21:01.853  2854  2868 I LorieNative: Second monitor: 1920x1080@60
+12-31 22:21:01.885  5103  5124 D gles-renderer: Buffer 21429 does not fit the layout, expecting 4480x1600, got 2560x1600
+12-31 22:21:02.274  2854  2868 I LorieNative: Sent shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21433
+12-31 22:21:02.276  5103  5103 I LorieNative: Received shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21433
+12-31 22:21:02.276  5103  5124 D gles-renderer: Buffer 21429 does not fit the layout, expecting 4480x1600, got 2560x1600
+12-31 22:21:02.335  2854  2868 D LorieNative: Requested stylus: 1, current loriePen 0x77e7759b64c0, current lorieEraser 0x77e7759b4ae0
+12-31 22:21:02.368  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:02.568  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:02.582  2854  2868 E gles-renderer: Xlorie: Initialized EGL version 1.4
+12-31 22:21:02.802  2854  2868 D gles-renderer: Xlorie: second process lock of a write-locked AHardwareBuffer: child verdict 0, data not coherent in both processes, preload /data/app/~~_irdouJGrZ1kjAQ0LGtzAQ==/com.termux.x11-0v8DFrDJUfbrSmqn-fEvSw==/base.apk!/lib/x86_64/libXlorie.so
+12-31 22:21:02.847  2854  2868 I LorieNative: Sent shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21434
+12-31 22:21:02.848  5103  5103 I LorieNative: Received shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21434
+12-31 22:21:02.942  2854  2868 D LorieNative: Requested stylus: 1, current loriePen 0x0, current lorieEraser 0x0
+12-31 22:21:02.943  5103  5124 D gles-renderer: Buffer 21433 not found
+12-31 22:21:02.965  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:07.848  2854  2868 I LorieNative: 4 frames in 5.0 seconds = 0.8 FPS
+12-31 22:21:09.015  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:09.020  2854  2868 E gles-renderer: Xlorie: Initialized EGL version 1.4
+12-31 22:21:09.313  2854  2868 D gles-renderer: Xlorie: second process lock of a write-locked AHardwareBuffer: child verdict 0, data not coherent in both processes, preload /data/app/~~_irdouJGrZ1kjAQ0LGtzAQ==/com.termux.x11-0v8DFrDJUfbrSmqn-fEvSw==/base.apk!/lib/x86_64/libXlorie.so
+12-31 22:21:09.341  2854  2868 I LorieNative: Sent shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21438
+12-31 22:21:09.341  5103  5103 I LorieNative: Received shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21438
+12-31 22:21:09.433  2854  2868 D LorieNative: Requested stylus: 1, current loriePen 0x0, current lorieEraser 0x0
+12-31 22:21:09.433  5103  5124 D gles-renderer: Buffer 21434 not found
+12-31 22:21:09.449  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:09.607  5103  5124 D gles-renderer: Xlorie: updating cursor
+12-31 22:21:09.625  2854  2868 E gles-renderer: Xlorie: Initialized EGL version 1.4
+12-31 22:21:09.912  2854  2868 D gles-renderer: Xlorie: second process lock of a write-locked AHardwareBuffer: child verdict 0, data not coherent in both processes, preload /data/app/~~_irdouJGrZ1kjAQ0LGtzAQ==/com.termux.x11-0v8DFrDJUfbrSmqn-fEvSw==/base.apk!/lib/x86_64/libXlorie.so
+12-31 22:21:09.951  2854  2868 I LorieNative: Sent shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21442
+12-31 22:21:09.952  5103  5103 I LorieNative: Received shared buffer width 4480 stride 4480 height 1600 format 2 type 3 id 21442
+12-31 22:21:10.040  2854  2868 D LorieNative: Requested stylus: 1, current loriePen 0x0, current lorieEraser 0x0
+12-31 22:21:10.041  5103  5124 D gles-renderer: Buffer 21438 not found
+12-31 22:21:10.066  5103  5124 D gles-renderer: Xlorie: updating cursor

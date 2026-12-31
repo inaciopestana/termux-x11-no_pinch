@@ -1,0 +1,286 @@
+
+xwininfo: Window id: 0x513 (the root window) (has no name)
+
+  Root window id: 0x513 (the root window) (has no name)
+  Parent window id: 0x0 (none)
+     47 children:
+     0x2600003 (has no name): ("slideshow.exe" "slideshow.exe")  1x1+0+0  +0+0
+     0x2600002 "Default IME": ("slideshow.exe" "slideshow.exe")  1x1+0+0  +0+0
+     0x1c00008 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0xc002ab (has no name): ()  10x10+0+0  +0+0
+     0x2400001 "xfce4-display-settings": ("xfce4-display-settings" "Xfce4-display-settings")  10x10+10+10  +10+10
+     0x1e00003 (has no name): ("monitors.exe" "monitors.exe")  1x1+0+0  +0+0
+     0x1e00002 "Default IME": ("monitors.exe" "monitors.exe")  1x1+0+0  +0+0
+     0x2200001 (has no name): ()  1x1+0+0  +0+0
+     0x1c00002 (has no name): ("explorer.exe" "explorer.exe")  160x20+3+56  +3+56
+     0x1c00007 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x1c00006 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x1c00005 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x1c00004 (has no name): ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x1c00003 "Default IME": ("explorer.exe" "explorer.exe")  1x1+0+0  +0+0
+     0x1c00001 (has no name): ()  1x1+0+0  +0+0
+     0x1000007 "wrapper-2.0": ()  10x10+-100+-100  +-100+-100
+     0x1000001 "wrapper-2.0": ("wrapper-2.0" "Wrapper-2.0")  10x10+10+10  +10+10
+     0x1400001 "wrapper-2.0": ("wrapper-2.0" "Wrapper-2.0")  10x10+10+10  +10+10
+     0x801b59 (has no name): ()  306x3+0+0  +0+0
+     0x1200004 "Xfdesktop Manager Selection": ("xfdesktop" "Xfdesktop")  1x1+-100+-100  +-100+-100
+        1 child:
+        0x1200005 (has no name): ()  1x1+-1+-1  +-101+-101
+     0x1200001 "xfdesktop": ("xfdesktop" "Xfdesktop")  10x10+10+10  +10+10
+     0xe00001 "Thunar": ("Thunar" "Thunar")  10x10+10+10  +10+10
+     0xc00001 "xfce4-panel": ("xfce4-panel" "Xfce4-panel")  10x10+10+10  +10+10
+     0xa00003 (has no name): ()  10x10+0+0  +0+0
+     0xa00002 (has no name): ()  1x1+-1+-1  +-1+-1
+     0xa00001 "xfsettingsd": ("xfsettingsd" "Xfsettingsd")  10x10+10+10  +10+10
+     0x800032 "Xfwm4": ("xfwm4" "Xfwm4")  5x5+-1000+-1000  +-1000+-1000
+        1 child:
+        0x800033 (has no name): ()  1x1+-1+-1  +-1001+-1001
+     0x800030 (has no name): ()  10x10+-100+-100  +-100+-100
+     0x800001 "xfwm4": ("xfwm4" "Xfwm4")  10x10+10+10  +10+10
+     0x600001 "xfce4-session": ("xfce4-session" "Xfce4-session")  10x10+10+10  +10+10
+     0x200001 (has no name): ()  10x10+-20+-20  +-20+-20
+     0x800036 (has no name): ()  1x1600+-1+0  +-1+0
+     0x800037 (has no name): ()  1x1600+4480+0  +4480+0
+     0x800038 (has no name): ()  4480x1+0+-1  +0+-1
+     0x800039 (has no name): ()  4480x1+0+1600  +0+1600
+     0x8027c8 (has no name): ()  2560x1600+0+0  +0+0
+        16 children:
+        0x2600005 "presenter": ("slideshow.exe" "slideshow.exe")  2560x1600+0+0  +0+0
+        0x8027d7 (has no name): ()  1x1+0+0  +0+0
+        0x8027d6 (has no name): ()  1x1+0+0  +0+0
+        0x8027d5 (has no name): ()  1x1+0+0  +0+0
+        0x8027d4 (has no name): ()  1x1+0+0  +0+0
+        0x8027d3 (has no name): ()  1x1+0+0  +0+0
+        0x8027d2 (has no name): ()  1x1+0+0  +0+0
+        0x8027d1 (has no name): ()  1x1+0+0  +0+0
+        0x8027d0 (has no name): ()  1x1+0+0  +0+0
+        0x8027cf (has no name): ()  1x1+0+0  +0+0
+        0x8027ce (has no name): ()  1x1+0+0  +0+0
+        0x8027cd (has no name): ()  1x1+0+0  +0+0
+        0x8027cc (has no name): ()  1x1+0+0  +0+0
+        0x8027cb (has no name): ()  1x1+0+0  +0+0
+        0x8027ca (has no name): ()  1x1+0+0  +0+0
+        0x8027c9 (has no name): ()  1x1+0+0  +0+0
+     0x80298f (has no name): ()  306x3+1127+1597  +1127+1597
+        16 children:
+        0xc00c34 "xfce4-panel": ("xfce4-panel" "Xfce4-panel")  306x3+0+0  +1127+1597
+           1 child:
+           0xc00c35 (has no name): ()  1x1+-1+-1  +1126+1596
+        0x80299e (has no name): ()  1x1+0+0  +1127+1597
+        0x80299d (has no name): ()  1x1+0+0  +1127+1597
+        0x80299c (has no name): ()  1x1+0+0  +1127+1597
+        0x80299b (has no name): ()  1x1+0+0  +1127+1597
+        0x80299a (has no name): ()  1x1+0+0  +1127+1597
+        0x802999 (has no name): ()  1x1+0+0  +1127+1597
+        0x802998 (has no name): ()  1x1+0+0  +1127+1597
+        0x802997 (has no name): ()  1x1+0+0  +1127+1597
+        0x802996 (has no name): ()  1x1+0+0  +1127+1597
+        0x802995 (has no name): ()  1x1+0+0  +1127+1597
+        0x802994 (has no name): ()  1x1+0+0  +1127+1597
+        0x802993 (has no name): ()  1x1+0+0  +1127+1597
+        0x802992 (has no name): ()  1x1+0+0  +1127+1597
+        0x802991 (has no name): ()  1x1+0+0  +1127+1597
+        0x802990 (has no name): ()  1x1+0+0  +1127+1597
+     0x801bd1 (has no name): ()  306x49+1127+1667  +1127+1667
+        16 children:
+        0xc0000b "xfce4-panel": ("xfce4-panel" "Xfce4-panel")  306x49+0+0  +1127+1667
+           1 child:
+           0xc0000c (has no name): ()  1x1+-1+-1  +1126+1666
+        0x801be0 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bdf (has no name): ()  1x1+0+0  +1127+1667
+        0x801bde (has no name): ()  1x1+0+0  +1127+1667
+        0x801bdd (has no name): ()  1x1+0+0  +1127+1667
+        0x801bdc (has no name): ()  1x1+0+0  +1127+1667
+        0x801bdb (has no name): ()  1x1+0+0  +1127+1667
+        0x801bda (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd9 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd8 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd7 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd6 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd5 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd4 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd3 (has no name): ()  1x1+0+0  +1127+1667
+        0x801bd2 (has no name): ()  1x1+0+0  +1127+1667
+     0x801b62 (has no name): ()  2560x27+0+0  +0+0
+        16 children:
+        0xc00003 "xfce4-panel": ("xfce4-panel" "Xfce4-panel")  2560x27+0+0  +0+0
+           3 children:
+           0xc0000a (has no name): ()  44x26+2516+0  +2516+0
+              1 child:
+              0x1400003 "wrapper-2.0": ("wrapper-2.0" "Wrapper-2.0")  44x26+0+0  +2516+0
+                 1 child:
+                 0x1400004 (has no name): ()  1x1+-1+-1  +2515+-1
+           0xc00009 (has no name): ()  1x26+2431+0  +2431+0
+              1 child:
+              0x1000003 "wrapper-2.0": ("wrapper-2.0" "Wrapper-2.0")  1x26+0+0  +2431+0
+                 1 child:
+                 0x1000004 (has no name): ()  1x1+-1+-1  +2430+-1
+           0xc00004 (has no name): ()  1x1+-1+-1  +-1+-1
+        0x801b71 (has no name): ()  1x1+0+0  +0+0
+        0x801b70 (has no name): ()  1x1+0+0  +0+0
+        0x801b6f (has no name): ()  1x1+0+0  +0+0
+        0x801b6e (has no name): ()  1x1+0+0  +0+0
+        0x801b6d (has no name): ()  1x1+0+0  +0+0
+        0x801b6c (has no name): ()  1x1+0+0  +0+0
+        0x801b6b (has no name): ()  1x1+0+0  +0+0
+        0x801b6a (has no name): ()  1x1+0+0  +0+0
+        0x801b69 (has no name): ()  1x1+0+0  +0+0
+        0x801b68 (has no name): ()  1x1+0+0  +0+0
+        0x801b67 (has no name): ()  1x1+0+0  +0+0
+        0x801b66 (has no name): ()  1x1+0+0  +0+0
+        0x801b65 (has no name): ()  1x1+0+0  +0+0
+        0x801b64 (has no name): ()  1x1+0+0  +0+0
+        0x801b63 (has no name): ()  1x1+0+0  +0+0
+     0x802766 (has no name): ()  1920x1080+2560+0  +2560+0
+        16 children:
+        0x2600004 "slide": ("slideshow.exe" "slideshow.exe")  1920x1080+0+0  +2560+0
+        0x802775 (has no name): ()  1x1+0+0  +2560+0
+        0x802774 (has no name): ()  1x1+0+0  +2560+0
+        0x802773 (has no name): ()  1x1+0+0  +2560+0
+        0x802772 (has no name): ()  1x1+0+0  +2560+0
+        0x802771 (has no name): ()  1x1+0+0  +2560+0
+        0x802770 (has no name): ()  1x1+0+0  +2560+0
+        0x80276f (has no name): ()  1x1+0+0  +2560+0
+        0x80276e (has no name): ()  1x1+0+0  +2560+0
+        0x80276d (has no name): ()  1x1+0+0  +2560+0
+        0x80276c (has no name): ()  1x1+0+0  +2560+0
+        0x80276b (has no name): ()  1x1+0+0  +2560+0
+        0x80276a (has no name): ()  1x1+0+0  +2560+0
+        0x802769 (has no name): ()  1x1+0+0  +2560+0
+        0x802768 (has no name): ()  1x1+0+0  +2560+0
+        0x802767 (has no name): ()  1x1+0+0  +2560+0
+     0x8025cf (has no name): ()  902x600+0+27  +0+27
+        16 children:
+        0x2600001 "main": ("slideshow.exe" "slideshow.exe")  892x566+5+29  +5+56
+        0x8025de (has no name): ()  21x29+876+0  +876+27
+        0x8025dd (has no name): ()  21x29+853+0  +853+27
+        0x8025dc (has no name): ()  21x29+830+0  +830+27
+        0x8025db (has no name): ()  21x29+807+0  +807+27
+        0x8025da (has no name): ()  1x1+0+0  +0+27
+        0x8025d9 (has no name): ()  22x29+5+0  +5+27
+        0x8025d8 (has no name): ()  886x5+8+0  +8+27
+        0x8025d7 (has no name): ()  886x29+8+0  +8+27
+        0x8025d6 (has no name): ()  8x29+894+0  +894+27
+        0x8025d5 (has no name): ()  8x29+0+0  +0+27
+        0x8025d4 (has no name): ()  16x16+886+584  +886+611
+        0x8025d3 (has no name): ()  16x16+0+584  +0+611
+        0x8025d2 (has no name): ()  870x5+16+595  +16+622
+        0x8025d1 (has no name): ()  5x555+897+29  +897+56
+        0x8025d0 (has no name): ()  5x555+0+29  +0+56
+     0x802211 (has no name): ()  1920x1080+2560+0  +2560+0
+        16 children:
+        0x1e00004 "slides": ("monitors.exe" "monitors.exe")  1920x1080+0+0  +2560+0
+        0x802220 (has no name): ()  1x1+0+0  +2560+0
+        0x80221f (has no name): ()  1x1+0+0  +2560+0
+        0x80221e (has no name): ()  1x1+0+0  +2560+0
+        0x80221d (has no name): ()  1x1+0+0  +2560+0
+        0x80221c (has no name): ()  1x1+0+0  +2560+0
+        0x80221b (has no name): ()  1x1+0+0  +2560+0
+        0x80221a (has no name): ()  1x1+0+0  +2560+0
+        0x802219 (has no name): ()  1x1+0+0  +2560+0
+        0x802218 (has no name): ()  1x1+0+0  +2560+0
+        0x802217 (has no name): ()  1x1+0+0  +2560+0
+        0x802216 (has no name): ()  1x1+0+0  +2560+0
+        0x802215 (has no name): ()  1x1+0+0  +2560+0
+        0x802214 (has no name): ()  1x1+0+0  +2560+0
+        0x802213 (has no name): ()  1x1+0+0  +2560+0
+        0x802212 (has no name): ()  1x1+0+0  +2560+0
+     0x801f60 (has no name): ()  802x600+99+301  +99+301
+        16 children:
+        0x1e00001 "presenter": ("monitors.exe" "monitors.exe")  792x566+5+29  +104+330
+        0x801f6f (has no name): ()  21x29+776+0  +875+301
+        0x801f6e (has no name): ()  21x29+753+0  +852+301
+        0x801f6d (has no name): ()  21x29+730+0  +829+301
+        0x801f6c (has no name): ()  21x29+707+0  +806+301
+        0x801f6b (has no name): ()  1x1+0+0  +99+301
+        0x801f6a (has no name): ()  22x29+5+0  +104+301
+        0x801f69 (has no name): ()  786x5+8+0  +107+301
+        0x801f68 (has no name): ()  786x29+8+0  +107+301
+        0x801f67 (has no name): ()  8x29+794+0  +893+301
+        0x801f66 (has no name): ()  8x29+0+0  +99+301
+        0x801f65 (has no name): ()  16x16+786+584  +885+885
+        0x801f64 (has no name): ()  16x16+0+584  +99+885
+        0x801f63 (has no name): ()  770x5+16+595  +115+896
+        0x801f62 (has no name): ()  5x555+797+29  +896+330
+        0x801f61 (has no name): ()  5x555+0+29  +99+330
+     0x8022e2 (has no name): ()  686x261+942+700  +942+700
+        16 children:
+        0x2400004 "Displays": ("xfce4-display-settings" "Xfce4-display-settings")  676x227+5+29  +947+729
+           1 child:
+           0x2400005 (has no name): ()  1x1+-1+-1  +946+728
+        0x8022f1 (has no name): ()  21x29+660+0  +1602+700
+        0x8022f0 (has no name): ()  21x29+637+0  +1579+700
+        0x8022ef (has no name): ()  21x29+614+0  +1556+700
+        0x8022ee (has no name): ()  21x29+591+0  +1533+700
+        0x8022ed (has no name): ()  1x1+0+0  +942+700
+        0x8022ec (has no name): ()  22x29+5+0  +947+700
+        0x8022eb (has no name): ()  670x5+8+0  +950+700
+        0x8022ea (has no name): ()  670x29+8+0  +950+700
+        0x8022e9 (has no name): ()  8x29+678+0  +1620+700
+        0x8022e8 (has no name): ()  8x29+0+0  +942+700
+        0x8022e7 (has no name): ()  16x16+670+245  +1612+945
+        0x8022e6 (has no name): ()  16x16+0+245  +942+945
+        0x8022e5 (has no name): ()  654x5+16+256  +958+956
+        0x8022e4 (has no name): ()  5x216+681+29  +1623+729
+        0x8022e3 (has no name): ()  5x216+0+29  +942+729
+     0x801cb4 (has no name): ()  374x194+60+60  +60+60
+        16 children:
+        0x160000c "echo main monitor; sleep 900": ("xterm" "XTerm")  364x160+5+29  +65+89
+           1 child:
+           0x160001b (has no name): ()  364x160+0+0  +65+89
+        0x801cc3 (has no name): ()  21x29+348+0  +408+60
+        0x801cc2 (has no name): ()  21x29+325+0  +385+60
+        0x801cc1 (has no name): ()  21x29+302+0  +362+60
+        0x801cc0 (has no name): ()  21x29+279+0  +339+60
+        0x801cbf (has no name): ()  1x1+0+0  +60+60
+        0x801cbe (has no name): ()  22x29+5+0  +65+60
+        0x801cbd (has no name): ()  358x5+8+0  +68+60
+        0x801cbc (has no name): ()  358x29+8+0  +68+60
+        0x801cbb (has no name): ()  8x29+366+0  +426+60
+        0x801cba (has no name): ()  8x29+0+0  +60+60
+        0x801cb9 (has no name): ()  16x16+358+178  +418+238
+        0x801cb8 (has no name): ()  16x16+0+178  +60+238
+        0x801cb7 (has no name): ()  342x5+16+189  +76+249
+        0x801cb6 (has no name): ()  5x149+369+29  +429+89
+        0x801cb5 (has no name): ()  5x149+0+29  +60+89
+     0x801b29 (has no name): ()  2560x1600+0+0  +0+0
+        16 children:
+        0x1200008 "Desktop": ("xfdesktop" "Xfdesktop")  2560x1600+0+0  +0+0
+           1 child:
+           0x1200009 (has no name): ()  1x1+-1+-1  +-1+-1
+        0x801b38 (has no name): ()  1x1+0+0  +0+0
+        0x801b37 (has no name): ()  1x1+0+0  +0+0
+        0x801b36 (has no name): ()  1x1+0+0  +0+0
+        0x801b35 (has no name): ()  1x1+0+0  +0+0
+        0x801b34 (has no name): ()  1x1+0+0  +0+0
+        0x801b33 (has no name): ()  1x1+0+0  +0+0
+        0x801b32 (has no name): ()  1x1+0+0  +0+0
+        0x801b31 (has no name): ()  1x1+0+0  +0+0
+        0x801b30 (has no name): ()  1x1+0+0  +0+0
+        0x801b2f (has no name): ()  1x1+0+0  +0+0
+        0x801b2e (has no name): ()  1x1+0+0  +0+0
+        0x801b2d (has no name): ()  1x1+0+0  +0+0
+        0x801b2c (has no name): ()  1x1+0+0  +0+0
+        0x801b2b (has no name): ()  1x1+0+0  +0+0
+        0x801b2a (has no name): ()  1x1+0+0  +0+0
+     0x80214e (has no name): ()  1920x1080+2560+0  +2560+0
+        16 children:
+        0x120004e "Desktop": ("xfdesktop" "Xfdesktop")  1920x1080+0+0  +2560+0
+           1 child:
+           0x120004f (has no name): ()  1x1+-1+-1  +2559+-1
+        0x80215d (has no name): ()  1x1+0+0  +2560+0
+        0x80215c (has no name): ()  1x1+0+0  +2560+0
+        0x80215b (has no name): ()  1x1+0+0  +2560+0
+        0x80215a (has no name): ()  1x1+0+0  +2560+0
+        0x802159 (has no name): ()  1x1+0+0  +2560+0
+        0x802158 (has no name): ()  1x1+0+0  +2560+0
+        0x802157 (has no name): ()  1x1+0+0  +2560+0
+        0x802156 (has no name): ()  1x1+0+0  +2560+0
+        0x802155 (has no name): ()  1x1+0+0  +2560+0
+        0x802154 (has no name): ()  1x1+0+0  +2560+0
+        0x802153 (has no name): ()  1x1+0+0  +2560+0
+        0x802152 (has no name): ()  1x1+0+0  +2560+0
+        0x802151 (has no name): ()  1x1+0+0  +2560+0
+        0x802150 (has no name): ()  1x1+0+0  +2560+0
+        0x80214f (has no name): ()  1x1+0+0  +2560+0
+

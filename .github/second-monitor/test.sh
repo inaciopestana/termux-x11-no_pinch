@@ -177,6 +177,7 @@ wait_for 'outputs | grep -q "^external connected"' 25; sleep 5
 outputs > "$OUT/xrandr-8-only-external.txt"; shot 8-only-external
 E=$(outputs | sed -n 's/^external connected[a-z ]* \([0-9]*x[0-9]*\)+0+0.*/\1/p'); say "only at the external display: $E"
 check "the whole desktop at the external display is drawn smaller too" '[ "${E%x*}" = 1920 ] && [ "${E#*x}" -gt 900 ] && [ "${E#*x}" -le 1080 ]'
+check "each output has its own name" 'grep -q "^external-2 disconnected" "$OUT/xrandr-8-only-external.txt"'
 check "and there is no other monitor" '! outputs | grep -q "^builtin connected" && [ "$(outputs | grep -c " connected")" = 1 ]'
 adb shell input -d "$(id2)" tap 640 300; sleep 1
 P=$(at); check "touch there: pointer is at $P" '[ "${P% *}" -ge 950 ] && [ "${P% *}" -le 970 ] && [ "${P#* }" -ge 370 ] && [ "${P#* }" -le 460 ]'

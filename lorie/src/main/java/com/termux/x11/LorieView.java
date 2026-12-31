@@ -448,17 +448,11 @@ public class LorieView extends SurfaceView implements InputStub {
     }
 
     private void sendWindowChange() {
-        String name;
         int framerate = (int) (getDisplay() != null ? getDisplay().getRefreshRate() : 30);
 
-        if (getDisplay() == null || getDisplay().getDisplayId() == Display.DEFAULT_DISPLAY)
-            name = "builtin";
-        else if (SamsungDexUtils.checkDeXEnabled(activity))
-            name = "dex";
-        else
-            name = "external";
-
-        sendWindowChange(mNativeContext, p.x, p.y, framerate, name);
+        // Always the same name, at any display: desktops keep the wallpaper, the panels and the places of the icons by the name of the output.
+        // With other names for external displays ("dex", "external") all of that was lost there, and "external" is the name of the second monitor.
+        sendWindowChange(mNativeContext, p.x, p.y, framerate, "builtin");
     }
 
     @Keep

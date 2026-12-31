@@ -107,7 +107,7 @@ static lorieScreenInfo lorieScreen = {
         .root.width = 1280,
         .root.height = 1024,
         .root.framerate = 30,
-        .root.name = "screen",
+        .root.name = "builtin",
         .second.name = "external",
         .second.framerate = 60,
         .dri3 = TRUE,
@@ -813,14 +813,6 @@ static RROutputPtr lorieCreateOutput(ScreenPtr pScreen, char *name, RRCrtcPtr *c
     return output;
 }
 
-// The main output is called "external" when the whole desktop is at an external display. Two outputs with the same name confuse xrandr and desktops.
-static void lorieNameSecondOutput(RROutputPtr output) {
-    Bool taken = strcmp(pvfb->root.name, pvfb->second.name) == 0;
-    // RandR reserved 1024 bytes for the name, lorieCreateOutput asks for them
-    snprintf(output->name, 1024, "%.1000s%s", pvfb->second.name, taken ? "-2" : "");
-    output->nameLength = (int) strlen(output->name);
-}
-
 /*
  * Main monitor is always at 0,0 and the second one is at the right of it.
  * The root window contains both of them and the renderer shows the needed part of it at each display.
@@ -851,7 +843,8 @@ static Bool lorieApplyLayout(ScreenPtr pScreen) {
         second.x = main.width;
         second.width = mode->mode.width;
         second.height = mode->mode.height;
-        lorieNameSecondOutput(secondOutput);
+        memcpy(secondOutput->name, pvfb->second.name, sizeof(pvfb->second.name));
+        secondOutput->nameLength = (int) strlen(secondOutput->name);
         RROutputSetModes(secondOutput, &mode, 1, 1);
         RROutputSetConnection(secondOutput, RR_Connected);
         RRCrtcNotify(secondCrtc, mode, (int) second.x, 0, RR_Rotate_0, NULL, 1, &secondOutput);
@@ -985,7 +978,6 @@ void lorieConfigureNotify(int width, int height, int framerate, size_t name_size
         strncpy(output->name, name, name_size < 1024 ? name_size : 1024);
         output->name[1023] = '\0';
         output->nameLength = strlen(output->name);
-        lorieNameSecondOutput(rrGetScrPriv(pScreen)->outputs[1]);
     }
 
     if (width && height && (pvfb->state->layout.main.width != width || pvfb->state->layout.main.height != height || pvfb->root.framerate != framerate)) {
